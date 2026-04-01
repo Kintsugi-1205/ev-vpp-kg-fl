@@ -5,7 +5,7 @@ from bridge import DownstreamBridge
 
 def main():
     # 1. 初始化合约与桥接器
-    contract = GovernanceContract(capacity_threshold=200, quality_threshold=0.8)
+    contract = GovernanceContract(capacity_threshold=500, quality_threshold=0.8)
     bridge = DownstreamBridge()
 
     # 2. 模拟大电网输入：新能源出力占比 [cite: 9]
@@ -13,9 +13,10 @@ def main():
 
     # 3. 实例化多个VPP并提交数据 [cite: 5]
     vpp_nodes = [
-        VPPClient("VPP_01", capacity=500, historical_score=0.95),  # 满足条件
-        VPPClient("VPP_02", capacity=150, historical_score=0.85),  # 容量不足
-        VPPClient("VPP_03", capacity=600, historical_score=0.60)  # 质量不足
+        VPPClient("VPP_01", dataset_path="EV_Dataset_Commercial.csv"),  # 满足条件
+        VPPClient("VPP_02", dataset_path="EV_Dataset_Highway.csv"),  # 容量不足
+        VPPClient("VPP_03", dataset_path="EV_Dataset_Office.csv"),
+        VPPClient("VPP_04", dataset_path="EV_Dataset_Residential.csv")# 质量不足
     ]
 
     vpp_ids = [vpp.vpp_id for vpp in vpp_nodes]
