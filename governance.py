@@ -1,14 +1,14 @@
 class GovernanceContract:
     def __init__(self, capacity_threshold=100.0, quality_threshold=0.8):
-        self.capacity_threshold = capacity_threshold  # 容量门槛 [cite: 11]
-        self.quality_threshold = quality_threshold  # 数据质量门槛 [cite: 11]
+        self.capacity_threshold = capacity_threshold  # 容量门槛
+        self.quality_threshold = quality_threshold  # 数据质量门槛
         self.vpp_registry = {}  # 存储各VPP状态
 
     def verify_and_record(self, vpp_id, vpp_capacity, data_quality_score):
         """
         [子任务1.2] 上链与验证：接收VPP提交的数据并生成优先权代币 [cite: 10, 11]
         """
-        # 核心逻辑：判断是否满足优先调度权条件 [cite: 11]
+        # 核心逻辑：判断是否满足优先调度权条件
         has_priority = (data_quality_score > self.quality_threshold and
                         vpp_capacity >= self.capacity_threshold)
 

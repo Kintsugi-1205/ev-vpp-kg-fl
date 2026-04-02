@@ -1,53 +1,78 @@
+# vpp_node/client.py
 import pandas as pd
+# 从新建的知识图谱包中导入解析器
+from kg_federated.local_parser import LocalDataParser
 
 
 class VPPClient:
     def __init__(self, vpp_id, dataset_path=None, manual_capacity=None):
         self.vpp_id = vpp_id
         self.dataset_path = dataset_path
+        self.data_quality_score = 0.8
 
-        # 需求2：质量评分默认设置为 0.8 [cite: 7, 11]
-        self.data_quality_score = 0.85
+        self.manual_capacity = manual_capacity
 
-        # 需求1：优先使用人工输入，若无则自动从数据集获取 [cite: 6]
-        if manual_capacity is not None:
-            self.vpp_capacity = manual_capacity
-            print(f"[{self.vpp_id}] 采用人工设定的 VPP 容量: {self.vpp_capacity:.2f} kW")
-        elif self.dataset_path:
-            self.vpp_capacity = self._extract_capacity_from_data()
-        else:
-            self.vpp_capacity = 0.0
-            print(f"[{self.vpp_id}] 警告：未提供人工容量或数据集路径，容量默认设为 0.0 kW")
+        # 内部缓存
+        self.raw_df = None  # 原始数据
+        self.graph_data = None  # 为子任务2图神经网络准备的特征数据
 
-    def _extract_capacity_from_data(self):
+        # 如果存在本地数据集，执行统一的加载与预处理
+        if self.dataset_path:
+            self._load_and_preprocess_local_data()
+
+    def _load_and_preprocess_local_data(self):
         """
-        内部方法：从数据集中自动解析出该站点的物理最大容量
+        统一的本地数据流水线：同时满足容量解析(子任务1)和特征提取(子任务2)
         """
-        try:
-            df = pd.read_csv(self.dataset_path)
-            # 提取各充电桩最大充电功率（绝对值）并求和
-            max_power_per_charger = df.groupby('Charger_ID')['Power_kW'].min().abs()
-            calculated_capacity = max_power_per_charger.sum()
-            print(f"[{self.vpp_id}] 自动从数据集解析 VPP 最大可调容量: {calculated_capacity:.2f} kW")
-            return calculated_capacity
-        except Exception as e:
-            print(f"[{self.vpp_id}] 读取数据集失败: {e}，容量降级为 0.0 kW")
+        # 1. 初始化解析器并生成图谱所需特征数据
+        parser = LocalDataParser(self.dataset_path)
+        self.graph_data = parser.process_and_extract_features()
+
+        # 2. 缓存原始数据供子任务1的动态容量计算使用
+        if self.graph_data is not None:
+            self.raw_df = self.graph_data
+            print(f"[{self.vpp_id}] VPP节点数据加载完毕，准备就绪。")
+
+    def get_realtime_capacity(self, current_time_s=None, time_window=1800):
+        """
+        (与之前逻辑一致) 计算VPP动态实时容量，剔除SOC>95%的车辆
+        """
+        if self.manual_capacity is not None:
+            return self.manual_capacity
+
+        if current_time_s is None or self.raw_df is None:
+            return self.raw_df.groupby('Charger_ID')['Power_kW'].min().abs().sum() if self.raw_df is not None else 0.0
+
+        active_records = self.raw_df[
+            (self.raw_df['TimeOfDay_s'] >= current_time_s - time_window) &
+            (self.raw_df['TimeOfDay_s'] <= current_time_s + time_window)
+            ]
+
+        if active_records.empty:
             return 0.0
 
-    def update_fl_quality_score(self, new_score):
-        """
-        接口：在联邦学习（子任务2）完成后更新质量评分
-        """
-        self.data_quality_score = new_score
-        print(f"[{self.vpp_id}] 质量评分已通过接口更新为: {self.data_quality_score}")
+        flexible_records = active_records[active_records['SOC_percent'] < 95.0]
+        if flexible_records.empty:
+            return 0.0
 
-    def upload_to_contract(self, contract_instance):
+        return flexible_records.groupby('Charger_ID')['Power_kW'].min().abs().sum()
+
+    def get_graph_training_data(self):
         """
-        将本地数据提交给智能合约进行验证 [cite: 10]
+        [新增接口] 供本地图神经网络(Local GNN)调用，获取清洗后的特征
         """
-        print(f"[{self.vpp_id}] -> 智能合约: 提交容量 {self.vpp_capacity:.2f} kW, 质量评分 {self.data_quality_score}")
+        if self.graph_data is not None:
+            # 只暴露图网络需要的高维特征，隐藏敏感细节
+            return self.graph_data[['user_id', 'plug_in_hour', 'flexibility_margin']]
+        return None
+
+    def upload_to_contract(self, contract_instance, current_time_s=None):
+        """
+        [子任务1.2] 将本地数据提交给智能合约进行验证
+        """
+        real_capacity = self.get_realtime_capacity(current_time_s)
         return contract_instance.verify_and_record(
             self.vpp_id,
-            self.vpp_capacity,
+            real_capacity,
             self.data_quality_score
         )

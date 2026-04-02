@@ -13,5 +13,5 @@ class DownstreamBridge:
         """
         [子任务1.2] 电网侧开放碳核算 API
         """
-        # 返回当前电网的清洁能源占比情况 [cite: 9]
+        # 返回当前电网的清洁能源占比情况
         return {"grid_green_ratio": grid_green_ratio, "status": "API_OPEN"}
