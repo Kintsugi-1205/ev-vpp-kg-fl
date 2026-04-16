@@ -34,6 +34,14 @@ class LocalDataParser:
             # 公式: 停留时长 - (电量需求 / 最大充电功率)
             # 数据集中 Rated_Power_kW 为额定最大功率
             df['flexibility_margin'] = df['stay_duration'] - (df['kwh_demand'] / df['Rated_Power_kW'])
+            df['flexibility_margin'] = df['flexibility_margin'].clip(upper=24.0)
+            df['is_anomaly'] = (df['flexibility_margin'] < 0).astype(int)
+
+            # 6. 提取协变量（天气、日期、充电桩类型）
+            # 根据场景参数约束清单进行 0-index 偏移映射
+            df['weather_idx'] = df.get('Weather_Code', 1).astype(int) - 1    # 1=晴, 2=阴, 3=雨, 4=恶劣 -> 0-3
+            df['day_type_idx'] = df.get('DayType_Code', 1).astype(int) - 1   # 1=工作日, 2=周末 -> 0-1
+            df['charger_idx'] = df.get('Charger_Type_Code', 2).astype(int) - 1 # 1=慢充, 2=快充, 3=超快充 -> 0-2
 
             print(f"[LocalDataParser] 成功解析 {len(df)} 条本地记录并计算了 Flexibility Margin。")
             return df
