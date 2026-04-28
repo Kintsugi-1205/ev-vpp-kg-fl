@@ -5,6 +5,7 @@ import torch.nn as nn
 import networkx as nx
 import matplotlib.pyplot as plt
 import os
+from kg_federated.secure_aggregation import SecureAggregationClient
 
 class LocalGNN(nn.Module):
     def __init__(self, num_user_buckets=16, time_dim=24, hidden_dim=16, weather_dim=4, day_type_dim=2, charger_dim=3, anomaly_dim=2):
@@ -143,6 +144,15 @@ class LocalFederatedClient:
         masked_weights = weights + noise
         print(f"[{self.site_name}] 已生成加噪后的 {weights.shape[0]}x{weights.shape[1]} 权重张量。")
         return masked_weights
+
+    def extract_protected_state_dict(self, noise_scale=0.01, clip_norm=5.0):
+        """
+        上传完整模型参数的安全聚合版本。
+        与 extract_and_mask_weights 不同，这里保护并返回整个 state_dict，
+        便于服务器执行真正意义上的完整模型 FedAvg。
+        """
+        protector = SecureAggregationClient(clip_norm=clip_norm, noise_scale=noise_scale)
+        return protector.protect_state_dict(self.model.state_dict())
 
     def load_global_weights(self, global_weights):
         """

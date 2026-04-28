@@ -5,6 +5,7 @@ import torch
 import matplotlib.pyplot as plt
 from kg_federated.local_parser import LocalDataParser
 from kg_federated.local_gnn import LocalFederatedClient
+from project_paths import data_path
 
 # 如果是从外部导入模型训练逻辑，可以将主执行包裹为一个可调用的函数获得权重和分片。
 # 这里为了确保脚本独立与连贯，我们直接重现一次小规模的联邦训练提取最终的全局模型，
@@ -22,10 +23,10 @@ def main():
     from kg_federated.server_aggregator import ServerAggregator
 
     site_configs = {
-        "VPP_Commercial": "EV_Dataset_Commercial.csv",
-        "VPP_Highway": "EV_Dataset_Highway.csv",
-        "VPP_Office": "EV_Dataset_Office.csv",
-        "VPP_Residential": "EV_Dataset_Residential.csv"
+        "VPP_Commercial": data_path("EV_Dataset_Commercial.csv"),
+        "VPP_Highway": data_path("EV_Dataset_Highway.csv"),
+        "VPP_Office": data_path("EV_Dataset_Office.csv"),
+        "VPP_Residential": data_path("EV_Dataset_Residential.csv")
     }
 
     client_dict = {}

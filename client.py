@@ -11,7 +11,7 @@ class VPPClient:
         # 数据集源路径
         self.dataset_path = dataset_path
         # 预设或计算得出的数据质量评估分（在联邦机制中动态更新或预设基准）
-        self.data_quality_score = 0.8
+        self.data_quality_score = 0.7
         # 手动覆盖的可调容量（如果不提供，将通过数据实时估算）
         self.manual_capacity = manual_capacity
 

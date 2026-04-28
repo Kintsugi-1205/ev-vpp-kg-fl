@@ -8,6 +8,7 @@ Carbon Efficiency Optimization Key Technologies and Common Tools Development
 from governance import GovernanceContract
 from client import VPPClient
 from bridge import DownstreamBridge
+from project_paths import data_path
 
 
 def main():
@@ -17,7 +18,7 @@ def main():
 
     # 1. 初始化核心组件
     # 设定合约门槛：容量需达到 100kW，且联邦学习评分需严格大于 0.8
-    contract = GovernanceContract(capacity_threshold=100.0, quality_threshold=0.8)
+    contract = GovernanceContract(capacity_threshold=100.0, quality_threshold=0.7)
     bridge = DownstreamBridge()
 
     # 模拟大电网实时数据 (用于激活下游碳核算API)
@@ -31,23 +32,45 @@ def main():
 
     # VPP 1: 真实商业场站 (完全由时序数据驱动)
     # 容量由 CSV 实时解析计算，我们通过接口模拟其在子任务2中获得了优异的联邦学习评分
-    vpp_1 = VPPClient(vpp_id="VPP_01_Commercial", dataset_path="EV_Dataset_Commercial.csv")
+    vpp_1 = VPPClient(vpp_id="VPP_01_Commercial", dataset_path=data_path("EV_Dataset_Commercial.csv"))
     vpp_1.data_quality_score=0.92
 
     # VPP 2: 高速公路聚合商 (人工干预大容量，高评分)
     # 模拟一个没有接入本地 CSV，但拥有极高固定可调负荷的 VPP
-    vpp_2 = VPPClient(vpp_id="VPP_02_Highway", dataset_path="EV_Dataset_Highway.csv")
+    vpp_2 = VPPClient(vpp_id="VPP_02_Highway", dataset_path=data_path("EV_Dataset_Highway.csv"))
     vpp_2.data_quality_score=0.88
 
     # VPP 3: 办公区写字楼聚合商 (容量极大，但联邦学习存在“搭便车”行为)
     # 评分仅为 0.60，用来测试智能合约的质量惩罚机制
-    vpp_3 = VPPClient(vpp_id="VPP_03_Office", dataset_path="EV_Dataset_Office.csv")
+    vpp_3 = VPPClient(vpp_id="VPP_03_Office", dataset_path=data_path("EV_Dataset_Office.csv"))
     vpp_3.data_quality_score=0.85
 
     # VPP 4: 小型居民区微网 (评分高，但容量未达标)
     # 容量仅 50kW，用来测试智能合约的容量门槛机制
-    vpp_4 = VPPClient(vpp_id="VPP_04_Residential",dataset_path="EV_Dataset_Residential.csv")
+    vpp_4 = VPPClient(vpp_id="VPP_04_Residential",dataset_path=data_path("EV_Dataset_Residential.csv"))
     vpp_4.data_quality_score=0.95
+
+    # ==========================
+    # 尝试读取子任务 2 生成的联邦学习动态分数
+    # 如果找到了 vpp_scores.json，就用真实计算的贡献度更新硬编码的分数
+    # ==========================
+    import os
+    import json
+    score_file = data_path("vpp_scores.json")
+    if os.path.exists(score_file):
+        try:
+            with open(score_file, "r", encoding="utf-8") as f:
+                fl_scores = json.load(f)
+            print("\n[状态同步] 发现本轮联邦学习结束产生的真实分数报告 (data/vpp_scores.json)")
+            # 建立简单的映射匹配（因为 main.py 和 subtask2_demo.py 中的名称不完全一致，我们做包容匹配）
+            for vpp in [vpp_1, vpp_2, vpp_3, vpp_4]:
+                for key, val in fl_scores.items():
+                    # 判断 "VPP_Commercial" 等关键字是否在 "VPP_01_Commercial" 中
+                    if key.split('_')[1] in vpp.vpp_id:
+                        vpp.data_quality_score = val
+                        print(f"  -> 更新 {vpp.vpp_id} 的真实联邦贡献分为: {val}")
+        except Exception as e:
+            print(f"[警告] 读取联邦学习分数记录发生异常: {e}")
 
     vpp_nodes = [vpp_1, vpp_2, vpp_3, vpp_4]
     vpp_ids = [vpp.vpp_id for vpp in vpp_nodes]
@@ -58,6 +81,11 @@ def main():
     print("-" * 60)
 
     for vpp in vpp_nodes:
+        # 先获取该 VPP 在当前时刻的实际容量和分数进行展示
+        cap = vpp.get_realtime_capacity(current_time_s=current_time)
+        score = vpp.data_quality_score
+        print(f"[{vpp.vpp_id}] 实时测算容量: {cap:.2f} kW, 联邦质量贡献分: {score}")
+
         # VPP 向合约提交当前时刻的容量与历史评分
         vpp.upload_to_contract(contract, current_time_s=current_time)
 

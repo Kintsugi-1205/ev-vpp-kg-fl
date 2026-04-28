@@ -1,4 +1,13 @@
+from __future__ import annotations
+
+from typing import Dict, Optional, Sequence, Union
+
 import torch
+
+
+ModelUpdate = Union[torch.Tensor, Dict[str, torch.Tensor]]
+
+
 class ServerAggregator:
     def __init__(self, num_user_buckets=16, hidden_dim=16):
         # 用户节点的Hash桶数量，定义跨站点的通用表示维度
@@ -14,15 +23,45 @@ class ServerAggregator:
         这一过程确保各VPP不需暴露本地真实时序电量数据集。
         """
         print(f"[ServerAggregator] 收到 {len(client_weights_list)} 个来自站点的权重。")
-        if not client_weights_list: return
-        # 此时云端无法倒推具体车辆用户的 userId, plugInTime 或 kwhDemand。
-        # 这里进行纯粹的均值操作
-        stacked_weights = torch.stack(client_weights_list)
-        average_weights = torch.mean(stacked_weights, dim=0)
-        # 更新全局模型
-        # 在真实的 FL 中会结合先前的全局参数进行插值或其他更新，这里简单直接覆盖或累加。
-        self.global_weights = average_weights
-        print(f"[ServerAggregator] 完成 FedAvg 平均操作。全局权重尺寸: {self.global_weights.shape}")
+        if not client_weights_list:
+            return
+
+        first_update = client_weights_list[0]
+        if isinstance(first_update, dict):
+            self.global_weights = self.aggregate_state_dicts(client_weights_list)
+            print(f"[ServerAggregator] 完成完整 state_dict 聚合。参数数量: {len(self.global_weights)}")
+        else:
+            # 兼容旧流程：只聚合 user_emb 权重矩阵。
+            stacked_weights = torch.stack(client_weights_list)
+            self.global_weights = torch.mean(stacked_weights, dim=0)
+            print(f"[ServerAggregator] 完成 FedAvg 平均操作。全局权重尺寸: {self.global_weights.shape}")
+
+    def aggregate_state_dicts(
+        self,
+        client_state_dicts: Sequence[Dict[str, torch.Tensor]],
+        sample_counts: Optional[Sequence[int]] = None,
+    ) -> Dict[str, torch.Tensor]:
+        """聚合完整模型参数，支持按样本量加权。"""
+        if not client_state_dicts:
+            return {}
+
+        if sample_counts is None:
+            sample_counts = [1] * len(client_state_dicts)
+        total_samples = float(sum(sample_counts)) or 1.0
+
+        aggregated: Dict[str, torch.Tensor] = {}
+        for key in client_state_dicts[0].keys():
+            base = None
+            for state, count in zip(client_state_dicts, sample_counts):
+                value = state[key].detach().clone()
+                if not torch.is_floating_point(value):
+                    # 非浮点参数不参与均值，直接沿用第一个客户端的值。
+                    base = value
+                    break
+                weighted_value = value * (float(count) / total_samples)
+                base = weighted_value if base is None else base + weighted_value
+            aggregated[key] = base
+        return aggregated
     def get_global_model(self):
         """
         返回全局聚合后的知识图谱隐层词嵌入参数。
