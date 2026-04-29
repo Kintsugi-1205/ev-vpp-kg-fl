@@ -107,7 +107,7 @@ def main() -> None:
     )
     print(f"\n[合约] 已创建训练任务: {task.task_id}")
 
-    # 3. 演示提交验证结果。真实场景中这里应接入 subtask2_demo.py 输出的验证指标。
+    # 3. 演示提交验证结果。真实场景中这里应接入当前模型训练流程输出的验证指标。
     simulated_metrics = {
         "VPP_01_Commercial": (0.82, 1.00),
         "VPP_02_Highway": (0.75, 0.98),

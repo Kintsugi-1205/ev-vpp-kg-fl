@@ -15,8 +15,20 @@ OUTPUT_DIR = PROJECT_ROOT / "output_viz"
 
 
 def data_path(filename: str) -> str:
-    """返回 data/ 下文件的绝对路径字符串。"""
-    return str(DATA_DIR / filename)
+    """返回 data/ 下文件的绝对路径字符串。
+
+    为兼容旧脚本，若 data/<filename> 不存在但 data/raw/<filename>
+    存在，则返回 raw 数据路径。
+    """
+    path = DATA_DIR / filename
+    if path.exists():
+        return str(path)
+
+    raw_path = DATA_DIR / "raw" / filename
+    if raw_path.exists():
+        return str(raw_path)
+
+    return str(path)
 
 
 def output_path(filename: str) -> str:

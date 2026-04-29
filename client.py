@@ -1,7 +1,4 @@
-# vpp_node/client.py
 import pandas as pd
-# 从新建的知识图谱包中导入解析器
-from kg_federated.local_parser import LocalDataParser
 
 
 class VPPClient:
@@ -17,7 +14,6 @@ class VPPClient:
 
         # 内部缓存
         self.raw_df = None  # 原始数据
-        self.graph_data = None  # 为子任务2图神经网络准备的特征数据
 
         # 如果存在本地数据集，执行统一的加载与预处理
         if self.dataset_path:
@@ -25,17 +21,18 @@ class VPPClient:
 
     def _load_and_preprocess_local_data(self):
         """
-        统一的本地数据流水线：同时满足容量解析(子任务1)和特征提取(子任务2)
-        使用 LocalDataParser 按特征集格式对原始 CSV 文件进行解析转换。
+        加载本地原始 CSV，供治理演示中的动态容量计算使用。
+        episode 样本和知识图谱数据由 scripts/build_episode_dataset.py
+        与 scripts/build_kg_edges.py 独立生成，不再依赖旧联邦图谱解析器。
         """
-        # 1. 初始化解析器并生成图谱所需特征数据
-        parser = LocalDataParser(self.dataset_path)
-        self.graph_data = parser.process_and_extract_features()
-
-        # 2. 缓存原始数据供子任务1的动态容量计算使用
-        if self.graph_data is not None:
-            self.raw_df = self.graph_data
+        try:
+            self.raw_df = pd.read_csv(self.dataset_path)
+            if "Power_kW" in self.raw_df.columns:
+                self.raw_df["Power_kW"] = self.raw_df["Power_kW"].abs()
             print(f"[{self.vpp_id}] VPP节点数据加载完毕，准备就绪。")
+        except Exception as exc:
+            self.raw_df = None
+            print(f"[{self.vpp_id}] VPP节点数据加载失败: {exc}")
 
     def get_realtime_capacity(self, current_time_s=None, time_window=1800):
         """
@@ -64,12 +61,9 @@ class VPPClient:
 
     def get_graph_training_data(self):
         """
-        [新增接口] 供本地图神经网络(Local GNN)调用，获取清洗后的特征
-        屏蔽无关数据行，只返回与图网络特征重构相关的核心指标。
+        旧联邦知识图谱训练接口已废弃。
+        新的 episode 与图谱训练数据位于 data/episode 和 data/kg。
         """
-        if self.graph_data is not None:
-            # 只暴露图网络需要的高维特征，隐藏敏感细节
-            return self.graph_data[['user_id', 'plug_in_hour', 'flexibility_margin']]
         return None
 
     def upload_to_contract(self, contract_instance, current_time_s=None):

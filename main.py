@@ -5,10 +5,38 @@ Carbon Efficiency Optimization Key Technologies and Common Tools Development
 子任务 1: 区块链智能合约与分布式治理 - 主流转脚本
 """
 
+import json
+import os
+
+import pandas as pd
+
 from governance import GovernanceContract
 from client import VPPClient
 from bridge import DownstreamBridge
 from project_paths import data_path
+
+
+def count_records(csv_file: str) -> int:
+    """Count CSV records without loading the full dataset into memory."""
+    if not os.path.exists(csv_file):
+        return 0
+    with open(csv_file, "r", encoding="utf-8") as f:
+        return max(0, sum(1 for _ in f) - 1)
+
+
+def count_extreme_scene(csv_file: str) -> int:
+    """Count weather or human-interference samples used by contribution scoring."""
+    if not os.path.exists(csv_file):
+        return 0
+
+    try:
+        df = pd.read_csv(csv_file, usecols=["Weather_Code", "Human_Interference_Flag"])
+    except ValueError:
+        return 0
+
+    weather_extreme = df["Weather_Code"].fillna(1).astype(int) >= 4
+    human_interference = df["Human_Interference_Flag"].fillna(0).astype(int) > 0
+    return int((weather_extreme | human_interference).sum())
 
 
 def main():
@@ -54,15 +82,13 @@ def main():
     # 尝试读取子任务 2 生成的联邦学习动态分数
     # 如果找到了 vpp_scores.json，就用真实计算的贡献度更新硬编码的分数
     # ==========================
-    import os
-    import json
     score_file = data_path("vpp_scores.json")
     if os.path.exists(score_file):
         try:
             with open(score_file, "r", encoding="utf-8") as f:
                 fl_scores = json.load(f)
             print("\n[状态同步] 发现本轮联邦学习结束产生的真实分数报告 (data/vpp_scores.json)")
-            # 建立简单的映射匹配（因为 main.py 和 subtask2_demo.py 中的名称不完全一致，我们做包容匹配）
+            # 建立简单的映射匹配，兼容外部训练流程写入的 VPP 名称。
             for vpp in [vpp_1, vpp_2, vpp_3, vpp_4]:
                 for key, val in fl_scores.items():
                     # 判断 "VPP_Commercial" 等关键字是否在 "VPP_01_Commercial" 中
@@ -80,23 +106,47 @@ def main():
     print(f"开始时间切片 T = {current_time}s 的数据上报与调度权竞标")
     print("-" * 60)
 
+    vpp_capacities = {}
     for vpp in vpp_nodes:
         # 先获取该 VPP 在当前时刻的实际容量和分数进行展示
         cap = vpp.get_realtime_capacity(current_time_s=current_time)
+        vpp_capacities[vpp.vpp_id] = cap
         score = vpp.data_quality_score
         print(f"[{vpp.vpp_id}] 实时测算容量: {cap:.2f} kW, 联邦质量贡献分: {score}")
 
         # VPP 向合约提交当前时刻的容量与历史评分
         vpp.upload_to_contract(contract, current_time_s=current_time)
 
-    # 4. 生成子任务 3 的硬性约束 (Priority_Mask)
+    # 4. 知识图谱训练分数同步后，计算每个 VPP 的综合贡献分并输出调度优先权。
+    print("\n" + "-" * 60)
+    print("知识图谱训练结果结算完成，输出 VPP 容量、贡献分数与调度优先权")
+    print("-" * 60)
+
+    for vpp in vpp_nodes:
+        settlement = contract.calculate_contribution_and_settle(
+            vpp_id=vpp.vpp_id,
+            record_count=count_records(vpp.dataset_path),
+            extreme_scene_count=count_extreme_scene(vpp.dataset_path),
+        )
+        print(
+            f"[{vpp.vpp_id}] 容量={vpp_capacities[vpp.vpp_id]:.2f} kW, "
+            f"知识图谱质量贡献分={vpp.data_quality_score:.3f}, "
+            f"综合贡献分={settlement.contribution_score:.4f}, "
+            f"优先权积分={settlement.priority_credit}, "
+            f"调度优先权={'有' if settlement.priority_token else '无'}"
+        )
+
+    # 5. 生成子任务 3 的硬性约束 (Priority_Mask)
     print("\n" + "-" * 60)
     print("智能合约结算完毕，生成调度优先权掩码")
     print("-" * 60)
 
     final_mask = contract.emit_priority_mask(vpp_ids)
+    print(f"调度优先权 Priority_Mask = {final_mask}")
+    for vpp_id, priority in zip(vpp_ids, final_mask):
+        print(f"  - {vpp_id}: {'优先调度' if priority else '非优先调度'}")
 
-    # 5. 通过桥接器下发给强化学习大脑 (子任务3)
+    # 6. 通过桥接器下发给强化学习大脑 (子任务3)
     bridge.sync_constraints(final_mask)
 
     # 激活电网碳核算接口
