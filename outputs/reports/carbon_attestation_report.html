@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV Carbon Attestation Report</title>
+  <style>
+    body { margin: 0; font-family: Arial, "Microsoft YaHei", sans-serif; background: #f5f7fb; color: #172033; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .panel, .metric { background: #fff; border: 1px solid #d9e1ec; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .label { color: #667085; font-size: 13px; }
+    .value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .ok { color: #13795b; }
+    .bad { color: #b42318; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #d9e1ec; padding: 9px 8px; text-align: left; }
+    th { color: #667085; background: #fbfcff; }
+    code { color: #225ea8; word-break: break-all; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>EV Carbon Footprint Blockchain Attestation</h1>
+      <p>Charging carbon emissions, reductions, and carbon credits are recorded in an append-only hash-linked ledger.</p>
+      <p class="ok">Ledger: ledger chain is valid</p>
+      <p class="bad">Tamper check: block hash mismatch</p>
+    </section>
+    <section class="metrics">
+      <div class="metric"><div class="label">Records</div><div class="value">12</div></div>
+      <div class="metric"><div class="label">Charge kWh</div><div class="value">277.082</div></div>
+      <div class="metric"><div class="label">Carbon kg</div><div class="value">110.951</div></div>
+      <div class="metric"><div class="label">Reduction kg</div><div class="value ok">46.986</div></div>
+      <div class="metric"><div class="label">Credits</div><div class="value ok">469.860</div></div>
+    </section>
+    <section class="panel">
+      <h2>Attestation Records</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Session</th><th>Station</th><th>Vehicle hash</th><th>Charge</th><th>CI</th><th>Green</th><th>Carbon</th><th>Reduction</th><th>Credit</th><th>Block hash</th></tr></thead>
+          <tbody><tr><td>CS-20260616-001</td><td>ST-1</td><td><code>a09b0ecc...be112bae</code></td><td>27.183</td><td>465.4</td><td>29.6%</td><td>12.651</td><td>2.844</td><td>28.435</td><td><code>daeaa61c35...a3ee7f74d6</code></td></tr>
+<tr><td>CS-20260616-002</td><td>ST-2</td><td><code>ec8c7b37...425c489a</code></td><td>16.251</td><td>420.5</td><td>42.3%</td><td>6.834</td><td>2.429</td><td>24.288</td><td><code>09582470ea...1993b08a22</code></td></tr>
+<tr><td>CS-20260616-003</td><td>ST-3</td><td><code>12b48f39...9f85d300</code></td><td>30.094</td><td>318.0</td><td>71.3%</td><td>9.570</td><td>7.584</td><td>75.840</td><td><code>df46201042...de9823b2e4</code></td></tr>
+<tr><td>CS-20260616-004</td><td>ST-1</td><td><code>cc94e773...d3a96303</code></td><td>34.765</td><td>451.4</td><td>33.6%</td><td>15.693</td><td>4.123</td><td>41.232</td><td><code>e6bbd169cf...e362be5836</code></td></tr>
+<tr><td>CS-20260616-005</td><td>ST-2</td><td><code>62575d7b...d9119d8d</code></td><td>20.658</td><td>464.3</td><td>29.9%</td><td>9.591</td><td>2.184</td><td>21.836</td><td><code>f79ae1acc3...1e79ec4597</code></td></tr>
+<tr><td>CS-20260616-006</td><td>ST-3</td><td><code>a09b0ecc...be112bae</code></td><td>14.559</td><td>356.8</td><td>60.3%</td><td>5.194</td><td>3.105</td><td>31.046</td><td><code>df70b7b341...b115ea1613</code></td></tr>
+<tr><td>CS-20260616-007</td><td>ST-1</td><td><code>ec8c7b37...425c489a</code></td><td>8.796</td><td>426.1</td><td>40.7%</td><td>3.748</td><td>1.266</td><td>12.661</td><td><code>d74e395c56...0a3148c692</code></td></tr>
+<tr><td>CS-20260616-008</td><td>ST-2</td><td><code>12b48f39...9f85d300</code></td><td>27.497</td><td>347.8</td><td>62.9%</td><td>9.563</td><td>6.110</td><td>61.103</td><td><code>b2ee674db9...04ff259e5e</code></td></tr>
+<tr><td>CS-20260616-009</td><td>ST-3</td><td><code>cc94e773...d3a96303</code></td><td>14.613</td><td>337.8</td><td>65.7%</td><td>4.936</td><td>3.393</td><td>33.934</td><td><code>ec6ba521ad...80d6fedb18</code></td></tr>
+<tr><td>CS-20260616-010</td><td>ST-1</td><td><code>62575d7b...d9119d8d</code></td><td>32.283</td><td>469.6</td><td>28.4%</td><td>15.159</td><td>3.242</td><td>32.424</td><td><code>1a1d0801bd...ec62fc63d5</code></td></tr>
+<tr><td>CS-20260616-011</td><td>ST-2</td><td><code>a09b0ecc...be112bae</code></td><td>32.175</td><td>313.1</td><td>72.7%</td><td>10.076</td><td>8.264</td><td>82.642</td><td><code>e427a074d1...835dcb9f66</code></td></tr>
+<tr><td>CS-20260616-012</td><td>ST-3</td><td><code>ec8c7b37...425c489a</code></td><td>18.208</td><td>435.9</td><td>38.0%</td><td>7.937</td><td>2.442</td><td>24.420</td><td><code>6bc42989ec...6ce589daf0</code></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

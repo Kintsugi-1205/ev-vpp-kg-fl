@@ -1,0 +1,24 @@
+global:
+  eta: 0.95
+  flex_threshold_h: 0.25
+  t_safety_h: 0.25
+  default_grid_intensity_g_per_kwh: 650.0
+  v2g_min_soc_percent: 30
+
+scenarios:
+  Commercial:
+    zone_id: Commercial_Zone
+    weekend_probability: 0.36
+    free_parking_h: 2.0
+  Highway:
+    zone_id: Highway_Zone
+    weekend_probability: 0.28
+    free_parking_h: 0.5
+  Office:
+    zone_id: Office_Zone
+    weekend_probability: 0.18
+    free_parking_h: 8.0
+  Residential:
+    zone_id: Residential_Zone
+    weekend_probability: 0.30
+    free_parking_h: 1.5

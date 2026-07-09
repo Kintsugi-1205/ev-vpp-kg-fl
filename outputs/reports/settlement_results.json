@@ -1,0 +1,76 @@
+{
+  "Priority_Mask": [
+    0,
+    1,
+    1,
+    1
+  ],
+  "vpp_order": [
+    "VPP_01_Commercial",
+    "VPP_02_Highway",
+    "VPP_03_Office",
+    "VPP_04_Residential"
+  ],
+  "settlement_results": {
+    "VPP_01_Commercial": {
+      "vpp_id": "VPP_01_Commercial",
+      "contribution_score": 0.5012,
+      "priority_credit": 501,
+      "revenue_share": 1.0,
+      "carbon_service_quota": 50.12,
+      "priority_token": false
+    },
+    "VPP_02_Highway": {
+      "vpp_id": "VPP_02_Highway",
+      "contribution_score": 0.5534,
+      "priority_credit": 553,
+      "revenue_share": 0.5247,
+      "carbon_service_quota": 55.34,
+      "priority_token": true
+    },
+    "VPP_03_Office": {
+      "vpp_id": "VPP_03_Office",
+      "contribution_score": 0.5706,
+      "priority_credit": 571,
+      "revenue_share": 0.3511,
+      "carbon_service_quota": 57.06,
+      "priority_token": true
+    },
+    "VPP_04_Residential": {
+      "vpp_id": "VPP_04_Residential",
+      "contribution_score": 0.562,
+      "priority_credit": 562,
+      "revenue_share": 0.2569,
+      "carbon_service_quota": 56.2,
+      "priority_token": true
+    }
+  },
+  "carbon_summary": {
+    "VPP_01_Commercial": {
+      "vpp_id": "VPP_01_Commercial",
+      "total_energy_kwh": 70.856,
+      "total_emission_kg": 24.525,
+      "avg_intensity_g_per_kwh": 346.12
+    },
+    "VPP_02_Highway": {
+      "vpp_id": "VPP_02_Highway",
+      "total_energy_kwh": 29.663,
+      "total_emission_kg": 10.267,
+      "avg_intensity_g_per_kwh": 346.12
+    },
+    "VPP_03_Office": {
+      "vpp_id": "VPP_03_Office",
+      "total_energy_kwh": 83.072,
+      "total_emission_kg": 28.753,
+      "avg_intensity_g_per_kwh": 346.12
+    },
+    "VPP_04_Residential": {
+      "vpp_id": "VPP_04_Residential",
+      "total_energy_kwh": 0.0,
+      "total_emission_kg": 0.0,
+      "avg_intensity_g_per_kwh": 0.0
+    }
+  },
+  "ledger_path": "/Users/tritium/PycharmProjects/EV-VPP_1/outputs/ledgers/governance_ledger.jsonl",
+  "ledger_valid": true
+}
