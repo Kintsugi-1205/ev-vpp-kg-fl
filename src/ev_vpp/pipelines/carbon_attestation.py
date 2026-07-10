@@ -14,8 +14,13 @@ def parse_args() -> argparse.Namespace:
 
     init_parser = subparsers.add_parser("init-demo", help="Generate sample sessions and reset the carbon ledger.")
     init_parser.add_argument("--seed", type=int, default=42)
-    init_parser.add_argument("--count", type=int, default=12)
+    init_parser.add_argument("--count", type=int, default=36)
     init_parser.add_argument("--append", action="store_true", help="Append demo data instead of resetting.")
+
+    subparsers.add_parser(
+        "train-generator",
+        help="Train and persist the synthetic charging-session Copula model.",
+    )
 
     add_parser = subparsers.add_parser("add", help="Add one charging carbon attestation.")
     add_parser.add_argument("--vehicle", required=True)
@@ -25,6 +30,16 @@ def parse_args() -> argparse.Namespace:
     add_parser.add_argument("--grid-ci", type=float, required=True)
     add_parser.add_argument("--started-at")
     add_parser.add_argument("--session-id")
+    add_parser.add_argument("--region", default="national")
+    add_parser.add_argument("--metering-source", default="self_reported", choices=["verified", "platform", "self_reported"])
+    add_parser.add_argument("--factor-source", default="manual", choices=["official_time_region", "official_annual_region", "modeled", "manual"])
+    add_parser.add_argument("--certified-green-ratio", type=float, default=0.0)
+    add_parser.add_argument("--green-certificate-id")
+    add_parser.add_argument("--green-certificate-retired", action="store_true")
+    add_parser.add_argument("--green-certificate-time-matched", action="store_true")
+    add_parser.add_argument("--residual-mix-ci", type=float)
+    add_parser.add_argument("--dispatch-ref")
+    add_parser.add_argument("--counterfactual-ci", type=float)
 
     subparsers.add_parser("list", help="List carbon attestation ledger records as JSON.")
     subparsers.add_parser("verify", help="Verify the carbon attestation ledger.")
@@ -43,6 +58,8 @@ def main() -> None:
 
     if command == "init-demo":
         result = service.init_demo(seed=args.seed, count=args.count, reset=not args.append)
+    elif command == "train-generator":
+        result = service.train_generator()
     elif command == "add":
         result = service.add_attestation(
             vehicle_id=args.vehicle,
@@ -52,6 +69,16 @@ def main() -> None:
             grid_ci_g_per_kwh=args.grid_ci,
             started_at=args.started_at,
             session_id=args.session_id,
+            region=args.region,
+            metering_source=args.metering_source,
+            factor_source=args.factor_source,
+            certified_green_ratio=args.certified_green_ratio,
+            green_certificate_id=args.green_certificate_id,
+            green_certificate_retired=args.green_certificate_retired,
+            green_certificate_time_matched=args.green_certificate_time_matched,
+            residual_mix_ci_g_per_kwh=args.residual_mix_ci,
+            dispatch_reference=args.dispatch_ref,
+            counterfactual_ci_g_per_kwh=args.counterfactual_ci,
         )
     elif command == "list":
         result = service.records_payload()

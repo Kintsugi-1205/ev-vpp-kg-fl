@@ -1,9 +1,9 @@
 {
   "Priority_Mask": [
     0,
-    1,
-    1,
-    1
+    0,
+    0,
+    0
   ],
   "vpp_order": [
     "VPP_01_Commercial",
@@ -15,60 +15,108 @@
     "VPP_01_Commercial": {
       "vpp_id": "VPP_01_Commercial",
       "contribution_score": 0.5012,
-      "priority_credit": 501,
-      "revenue_share": 1.0,
+      "carbon_priority_score": 0.4452,
+      "combined_priority_score": 0.4844,
+      "priority_credit": 484,
+      "revenue_share": 0.2292,
       "carbon_service_quota": 50.12,
       "priority_token": false
     },
     "VPP_02_Highway": {
       "vpp_id": "VPP_02_Highway",
       "contribution_score": 0.5534,
-      "priority_credit": 553,
-      "revenue_share": 0.5247,
+      "carbon_priority_score": 0.2308,
+      "combined_priority_score": 0.4566,
+      "priority_credit": 457,
+      "revenue_share": 0.253,
       "carbon_service_quota": 55.34,
-      "priority_token": true
+      "priority_token": false
     },
     "VPP_03_Office": {
       "vpp_id": "VPP_03_Office",
       "contribution_score": 0.5706,
-      "priority_credit": 571,
-      "revenue_share": 0.3511,
+      "carbon_priority_score": 0.4917,
+      "combined_priority_score": 0.5469,
+      "priority_credit": 547,
+      "revenue_share": 0.2609,
       "carbon_service_quota": 57.06,
-      "priority_token": true
+      "priority_token": false
     },
     "VPP_04_Residential": {
       "vpp_id": "VPP_04_Residential",
       "contribution_score": 0.562,
-      "priority_credit": 562,
+      "carbon_priority_score": 0.0,
+      "combined_priority_score": 0.3934,
+      "priority_credit": 393,
       "revenue_share": 0.2569,
       "carbon_service_quota": 56.2,
-      "priority_token": true
+      "priority_token": false
     }
   },
   "carbon_summary": {
     "VPP_01_Commercial": {
       "vpp_id": "VPP_01_Commercial",
       "total_energy_kwh": 70.856,
-      "total_emission_kg": 24.525,
-      "avg_intensity_g_per_kwh": 346.12
+      "total_emission_kg": 20.019574,
+      "avg_intensity_g_per_kwh": 282.54,
+      "total_location_emission_kg": 20.019574,
+      "total_market_emission_kg": 37.596043,
+      "total_baseline_emission_kg": 37.596043,
+      "total_avoided_emission_kg": 17.576469,
+      "total_carbon_points": 162.637822,
+      "verified_green_ratio": 0.0,
+      "data_quality_factor": 0.75,
+      "carbon_priority_score": 0.445247,
+      "credit_policy_version": "ev-vpp-carbon-v2",
+      "factor_version": "MEE-2023-electricity-co2"
     },
     "VPP_02_Highway": {
       "vpp_id": "VPP_02_Highway",
       "total_energy_kwh": 29.663,
-      "total_emission_kg": 10.267,
-      "avg_intensity_g_per_kwh": 346.12
+      "total_emission_kg": 8.380967,
+      "avg_intensity_g_per_kwh": 282.54,
+      "total_location_emission_kg": 8.380967,
+      "total_market_emission_kg": 15.739155,
+      "total_baseline_emission_kg": 15.739155,
+      "total_avoided_emission_kg": 7.358189,
+      "total_carbon_points": 68.086473,
+      "verified_green_ratio": 0.0,
+      "data_quality_factor": 0.75,
+      "carbon_priority_score": 0.23083,
+      "credit_policy_version": "ev-vpp-carbon-v2",
+      "factor_version": "MEE-2023-electricity-co2"
     },
     "VPP_03_Office": {
       "vpp_id": "VPP_03_Office",
       "total_energy_kwh": 83.072,
-      "total_emission_kg": 28.753,
-      "avg_intensity_g_per_kwh": 346.12
+      "total_emission_kg": 23.471088,
+      "avg_intensity_g_per_kwh": 282.54,
+      "total_location_emission_kg": 23.471088,
+      "total_market_emission_kg": 44.077863,
+      "total_baseline_emission_kg": 44.077863,
+      "total_avoided_emission_kg": 20.606775,
+      "total_carbon_points": 190.677717,
+      "verified_green_ratio": 0.0,
+      "data_quality_factor": 0.75,
+      "carbon_priority_score": 0.491654,
+      "credit_policy_version": "ev-vpp-carbon-v2",
+      "factor_version": "MEE-2023-electricity-co2"
     },
     "VPP_04_Residential": {
       "vpp_id": "VPP_04_Residential",
       "total_energy_kwh": 0.0,
       "total_emission_kg": 0.0,
-      "avg_intensity_g_per_kwh": 0.0
+      "avg_intensity_g_per_kwh": 0.0,
+      "total_location_emission_kg": 0.0,
+      "total_market_emission_kg": 0.0,
+      "total_baseline_emission_kg": 0.0,
+      "total_avoided_emission_kg": 0.0,
+      "total_carbon_points": 0.0,
+      "verified_green_ratio": 0.0,
+      "data_quality_factor": 0.0,
+      "carbon_priority_score": 0.0,
+      "credit_policy_version": "ev-vpp-carbon-v2",
+      "factor_version": "MEE-2023-electricity-co2"
     }
   },
   "ledger_path": "/Users/tritium/PycharmProjects/EV-VPP_1/outputs/ledgers/governance_ledger.jsonl",

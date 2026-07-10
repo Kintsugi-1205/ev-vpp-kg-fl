@@ -43,6 +43,8 @@ class GovernanceContract:
         quality_threshold=0.8,
         ledger: Optional[BlockchainLedger] = None,
         settlement_priority_threshold: float = 0.55,
+        contribution_priority_weight: float = 0.7,
+        carbon_priority_weight: float = 0.3,
     ):
         # 容量门槛：VPP 聚合商可调容量需大于此值才可能获得调度资格。
         self.capacity_threshold = capacity_threshold
@@ -61,7 +63,11 @@ class GovernanceContract:
         # 本地链式账本，用于固化治理过程。
         self.ledger = ledger or BlockchainLedger()
         self.contribution_scorer = ContributionScorer()
-        self.value_settlement = ValueSettlement(priority_threshold=settlement_priority_threshold)
+        self.value_settlement = ValueSettlement(
+            priority_threshold=settlement_priority_threshold,
+            contribution_priority_weight=contribution_priority_weight,
+            carbon_priority_weight=carbon_priority_weight,
+        )
 
     def verify_and_record(self, vpp_id, vpp_capacity, data_quality_score):
         """
@@ -77,6 +83,7 @@ class GovernanceContract:
         self.vpp_registry[vpp_id] = {
             "capacity": vpp_capacity,
             "quality": data_quality_score,
+            "base_eligible": has_priority,
             "priority_token": has_priority
         }
         self.ledger.append_transaction(
@@ -122,6 +129,8 @@ class GovernanceContract:
         permission_scope: str,
         model_version: Optional[str] = None,
         carbon_credit: Optional[float] = None,
+        carbon_points: Optional[float] = None,
+        credit_policy_version: Optional[str] = None,
     ) -> AttestationPayload:
         """Record a privacy-preserving attestation hash for data, carbon, credit, or settlement outputs."""
         attestation = AttestationPayload.create(
@@ -132,6 +141,8 @@ class GovernanceContract:
             permission_scope=permission_scope,
             model_version=model_version,
             carbon_credit=carbon_credit,
+            carbon_points=carbon_points,
+            credit_policy_version=credit_policy_version,
         )
         self.ledger.append_transaction("ATTESTATION", attestation.to_ledger_payload())
         return attestation
@@ -192,9 +203,16 @@ class GovernanceContract:
         record_count: int,
         extreme_scene_count: int = 0,
         task_id: Optional[str] = None,
+        carbon_priority_score: float | None = None,
     ) -> SettlementResult:
         """计算贡献分并完成收益、优先权、碳核算额度结算。"""
         state = self.vpp_registry.get(vpp_id, {})
+        policy = self.data_policies.get(vpp_id)
+        state["base_eligible"] = bool(
+            state.get("base_eligible", False)
+            and policy is not None
+            and policy.allow_carbon_accounting
+        )
         validation_improvement = 0.0
         if task_id is not None:
             validation_improvement = self.validation_results.get(f"{task_id}:{vpp_id}", {}).get(
@@ -215,6 +233,7 @@ class GovernanceContract:
 
         # 先临时写入贡献分，随后用全体贡献分之和计算收益比例。
         state["contribution_score"] = contribution.score
+        state["carbon_priority_score"] = carbon_priority_score
         self.vpp_registry[vpp_id] = state
         self._resettle_all_vpps()
         settlement = self.settlement_results[vpp_id]
@@ -235,7 +254,13 @@ class GovernanceContract:
         total_score = sum(float(v.get("contribution_score", 0.0)) for v in self.vpp_registry.values())
         for registered_vpp_id, state in self.vpp_registry.items():
             contribution_score = float(state.get("contribution_score", 0.0))
-            settlement = self.value_settlement.settle(registered_vpp_id, contribution_score, total_score)
+            settlement = self.value_settlement.settle(
+                registered_vpp_id,
+                contribution_score,
+                total_score,
+                carbon_priority_score=state.get("carbon_priority_score"),
+                base_eligible=bool(state.get("base_eligible", False)),
+            )
             self.settlement_results[registered_vpp_id] = settlement
             state["priority_token"] = settlement.priority_token
             state["priority_credit"] = settlement.priority_credit

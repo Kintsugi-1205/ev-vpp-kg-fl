@@ -31,7 +31,7 @@ src/ev_vpp/
   data_pipeline/              # 原始数据 -> episode -> KG
   learning/                   # 表格基线、集中式 KG、联邦 KG
   governance/                 # 合约、贡献评分、结算、链式账本、存证
-  carbon/                     # 碳核算与碳积分
+  carbon/                     # 双轨碳核算与内部碳效积分
   dispatch/                   # Priority_Mask 与碳敏感调度规则
   pipelines/                  # 端到端流程入口
 
@@ -227,7 +227,7 @@ VPP 登记数据使用授权
 -> 提交模型验证结果
 -> 计算贡献分和收益分配
 -> 生成 Priority_Mask
--> 记录碳核算和碳积分存证
+-> 记录双轨碳核算和碳效积分存证
 ```
 
 链式账本输出：
@@ -245,18 +245,23 @@ data_hash
 source
 permission_scope
 model_version
-carbon_credit
+carbon_points
+credit_policy_version
 transaction_ref
 created_at
 ```
 
 ## 6. 碳核算与调度
 
-`ev_vpp.carbon.accounting.CarbonAccountingService` 提供分时碳核算能力。当前实现根据绿电比例估计碳强度：
+`ev_vpp.carbon.accounting.CarbonAccountingService` 提供位置/市场双轨排放和内部碳效积分。实际时段因子缺失时，演示流程仍可根据绿电比例估计位置碳强度：
 
 ```text
 carbon_intensity = default_grid_intensity * (1 - 0.85 * grid_green_ratio)
 ```
+
+碳存证演示会话不直接抽取训练集记录。`build-data` 使用 episode 数据训练场景高斯 Copula，并将分位数曲线、相关矩阵和场景概率保存到 `outputs/models/charging_session_generator.json`；`carbon init-demo` 仅加载该模型生成新的合成会话。
+
+正式积分以版本化策略 `configs/carbon_credit_policy.json` 为准：位置口径减排量叠加减排率奖励和数据质量折扣；已核销且完成时段匹配的绿证只进入市场口径与绿电得分。周期碳效分占综合调度优先分的 30%，收益分成仍只按数据贡献分计算。详细公式见 `docs/carbon_credit_policy_v2.md`。
 
 调度层位于 `ev_vpp.dispatch`。第一版采用规则基线，不直接实现 SAC/PPO。
 
@@ -283,12 +288,13 @@ grid_ci_g_per_kwh
 
 ## 7. 碳足迹存证子系统
 
-原独立碳足迹存证演示能力已整理进主项目，作为独立于治理闭环账本的 EV 碳足迹存证子系统。该子系统用于演示充电会话碳排放、减排量和碳积分的链式存证。
+原独立碳足迹存证演示能力已整理进主项目，作为独立于治理闭环账本的 EV 碳足迹存证子系统。该子系统用于演示充电会话位置/市场双轨排放、减排量和内部碳效积分的链式存证。
 
 核心模块：
 
 ```text
-ev_vpp.carbon.sessions                    # 充电会话模型、碳排/减排/积分计算
+ev_vpp.carbon.sessions                    # 充电会话模型和双轨排放结果
+ev_vpp.carbon.credits                     # 版本化碳效积分与周期调度分
 ev_vpp.governance.carbon_attestation       # 存证服务、样例数据、报告、篡改演示
 ev_vpp.governance.carbon_attestation_web   # 标准库 Web 输入页和 API
 ev_vpp.pipelines.carbon_attestation        # CLI 入口

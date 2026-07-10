@@ -28,6 +28,8 @@ class AttestationPayload:
     permission_scope: str
     model_version: str | None = None
     carbon_credit: float | None = None
+    carbon_points: float | None = None
+    credit_policy_version: str | None = None
     transaction_ref: str | None = None
     created_at: float = 0.0
 
@@ -42,6 +44,8 @@ class AttestationPayload:
         permission_scope: str,
         model_version: str | None = None,
         carbon_credit: float | None = None,
+        carbon_points: float | None = None,
+        credit_policy_version: str | None = None,
     ) -> "AttestationPayload":
         return cls(
             record_type=record_type,
@@ -51,6 +55,8 @@ class AttestationPayload:
             permission_scope=permission_scope,
             model_version=model_version,
             carbon_credit=carbon_credit,
+            carbon_points=carbon_points,
+            credit_policy_version=credit_policy_version,
             transaction_ref=f"tx-{uuid.uuid4().hex[:12]}",
             created_at=time.time(),
         )

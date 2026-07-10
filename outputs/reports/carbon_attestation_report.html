@@ -3,58 +3,971 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EV Carbon Attestation Report</title>
+  <title>EV-VPP 碳足迹区块链存证报告</title>
   <style>
-    body { margin: 0; font-family: Arial, "Microsoft YaHei", sans-serif; background: #f5f7fb; color: #172033; }
-    main { max-width: 1180px; margin: 0 auto; padding: 24px; }
-    .panel, .metric { background: #fff; border: 1px solid #d9e1ec; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
-    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .label { color: #667085; font-size: 13px; }
-    .value { font-size: 26px; font-weight: 800; margin-top: 6px; }
-    .ok { color: #13795b; }
-    .bad { color: #b42318; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid #d9e1ec; padding: 9px 8px; text-align: left; }
-    th { color: #667085; background: #fbfcff; }
-    code { color: #225ea8; word-break: break-all; font-size: 12px; }
-    .table-wrap { overflow-x: auto; }
+    :root {
+      --canvas: #eef4f7;
+      --panel: #ffffff;
+      --panel-soft: #f7fbfc;
+      --line: #d8e4e8;
+      --line-strong: #bfd2d8;
+      --text: #102a36;
+      --muted: #617784;
+      --navy: #082c3a;
+      --blue: #176b87;
+      --teal: #0b8a72;
+      --teal-dark: #076b5a;
+      --mint: #dff5ee;
+      --amber: #b66b1b;
+      --red: #b43d35;
+      --shadow: 0 14px 34px rgba(18, 61, 74, .09);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 1440px; }
+    body {
+      min-width: 1440px;
+      margin: 0;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+      background:
+        linear-gradient(rgba(13, 87, 103, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(13, 87, 103, .035) 1px, transparent 1px),
+        var(--canvas);
+      background-size: 40px 40px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { width: calc(100% - 96px); max-width: 1740px; margin: 0 auto; padding: 28px 0 64px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 14px; font-size: 42px; line-height: 1.18; letter-spacing: -.035em; }
+    h2 { margin-bottom: 0; font-size: 25px; line-height: 1.25; letter-spacing: -.02em; }
+    h3 { margin-bottom: 10px; font-size: 16px; }
+    a { color: inherit; }
+    .hero-shell {
+      position: relative;
+      overflow: hidden;
+      min-height: 244px;
+      border: 1px solid rgba(150, 228, 216, .18);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(52, 212, 180, .24), transparent 26%),
+        radial-gradient(circle at 72% 118%, rgba(40, 144, 174, .34), transparent 38%),
+        linear-gradient(118deg, #062b39 0%, #0a4050 54%, #07675c 112%);
+      box-shadow: 0 22px 48px rgba(5, 43, 55, .18);
+      color: #fff;
+    }
+    .hero-shell::before, .hero-shell::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(185, 245, 233, .16);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-shell::before { width: 430px; height: 430px; right: 64px; top: -258px; }
+    .hero-shell::after { width: 260px; height: 260px; right: 220px; bottom: -212px; }
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 48px;
+      align-items: end;
+      padding: 46px 52px 36px;
+    }
+    .hero-copy { max-width: 1040px; }
+    .hero .subtitle { max-width: 900px; margin-bottom: 0; color: rgba(238, 253, 250, .78); font-size: 17px; line-height: 1.7; }
+    .hero .eyebrow { color: #71dfc8; }
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .badge-row { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding-bottom: 5px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 13px;
+      border: 1px solid rgba(222, 247, 242, .22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .10);
+      color: #eaf8f5;
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .badge::before { width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #99afba; content: ""; }
+    .badge.ok { border-color: rgba(107, 229, 198, .34); background: rgba(16, 150, 122, .22); color: #b9f3e3; }
+    .badge.ok::before { background: #5fe0bd; box-shadow: 0 0 0 4px rgba(95, 224, 189, .12); }
+    .badge.bad { border-color: rgba(255, 159, 150, .32); background: rgba(180, 61, 53, .24); color: #ffd6d2; }
+    .badge.bad::before { background: #ff8478; }
+    .section-nav {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 60px;
+      margin: 0 28px;
+      padding: 10px 18px;
+      border: 1px solid rgba(201, 222, 226, .82);
+      border-top: 0;
+      border-radius: 0 0 18px 18px;
+      background: rgba(247, 251, 252, .94);
+      box-shadow: 0 10px 26px rgba(14, 56, 68, .08);
+      backdrop-filter: blur(16px);
+    }
+    .section-nav::before { margin-right: 12px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; content: "REPORT SECTIONS"; }
+    .section-nav a {
+      padding: 8px 14px;
+      border-radius: 9px;
+      color: #385562;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .section-nav a:hover, .section-nav a:focus-visible { background: #e5f4f1; color: var(--teal-dark); outline: none; }
+    .metrics {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+      margin: 24px 0 18px;
+    }
+    .metric {
+      position: relative;
+      overflow: hidden;
+      min-height: 126px;
+      padding: 24px 25px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .metric::before { position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(var(--blue), var(--teal)); content: ""; }
+    .metric::after { position: absolute; width: 78px; height: 78px; right: -28px; top: -32px; border-radius: 50%; background: rgba(17, 139, 116, .08); content: ""; }
+    .metric .label { margin-bottom: 12px; }
+    .label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .value { color: var(--text); font-size: 31px; font-weight: 850; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .value.ok, .ok { color: var(--teal-dark); }
+    .bad { color: var(--red); }
+    .unit { margin-left: 5px; color: #78909a; font-size: 12px; font-weight: 700; }
+    .panel {
+      padding: 25px 27px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .section-block { margin-top: 22px; scroll-margin-top: 78px; }
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 30px;
+      margin: 34px 4px 17px;
+    }
+    .section-heading h2 { font-size: 29px; }
+    .section-heading p { max-width: 740px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; text-align: right; }
+    .section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 18px; }
+    .section-note { max-width: 780px; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .section-index { color: #b9cbd0; font-size: 30px; font-weight: 850; letter-spacing: -.04em; }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    .insight-card {
+      min-height: 112px;
+      padding: 20px 22px;
+      border: 1px solid #cfe1e4;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(237,248,247,.94));
+    }
+    .insight-label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .insight-label::before { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); content: ""; }
+    .insight-value { color: var(--navy); font-size: 22px; font-weight: 850; letter-spacing: -.025em; }
+    .insight-copy { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .visual-dashboard {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .visual-trend { grid-column: span 8; }
+    .visual-composition { grid-column: span 4; }
+    .visual-station, .visual-efficiency { grid-column: span 6; }
+    .visual-green { grid-column: span 12; }
+    .chart-box { position: relative; height: 330px; }
+    .visual-trend .chart-box, .visual-composition .chart-box { height: 392px; }
+    .visual-green .chart-box { height: 360px; }
+    .donut-center {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      gap: 4px;
+      width: 138px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center strong { font-size: 29px; letter-spacing: -.03em; }
+    .donut-center span { color: var(--muted); font-size: 12px; }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      text-align: center;
+    }
+    .chart-box.empty-state canvas { display: none; }
+    .chart-box.empty-state .donut-center { display: none; }
+    .chart-box.empty-state .empty { display: grid; }
+    .trust-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(460px, 5fr); gap: 18px; align-items: stretch; }
+    .trust-grid .panel { min-height: 430px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .status-card {
+      min-height: 94px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--panel-soft);
+    }
+    .status-card .label { margin-bottom: 8px; }
+    .status-card strong { font-size: 15px; }
+    .status-card code { display: block; margin-top: 5px; }
+    .status {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      background: #ebf5f8;
+      color: #1a5f75;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .ledger-flow { min-height: 330px; }
+    .ledger-more { padding: 0 0 10px 57px; color: var(--muted); font-size: 12px; }
+    .ledger-node {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 13px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-node:last-child { border-bottom: 0; }
+    .ledger-index {
+      display: grid;
+      place-items: center;
+      align-self: start;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #bce1d7;
+      border-radius: 12px;
+      background: var(--mint);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .ledger-node.bad .ledger-index { border-color: #f0beba; background: #fceceb; color: var(--red); }
+    .ledger-node.broken .ledger-index { border-color: #ead3ad; background: #fff5e6; color: var(--amber); }
+    .ledger-copy { min-width: 0; }
+    .ledger-copy strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .hash-line { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .hash-line code { overflow-wrap: anywhere; }
+    .ledger-empty { min-height: 330px; display: grid; place-items: center; padding: 24px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--muted); text-align: center; }
+    form { display: grid; gap: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+    .field label, label { display: block; margin: 0 0 7px; color: #4f6976; font-size: 13px; font-weight: 700; }
+    input:not([type="checkbox"]), select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #cadadf;
+      border-radius: 10px;
+      background: #fbfdfe;
+      color: var(--text);
+      font: inherit;
+    }
+    input:not([type="checkbox"]):focus, select:focus { border-color: var(--teal); outline: 3px solid rgba(11, 138, 114, .14); background: #fff; }
+    .advanced-fields { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .advanced-fields summary { width: max-content; padding: 8px 12px; border-radius: 9px; background: #eaf6f4; color: var(--teal-dark); cursor: pointer; font-size: 13px; font-weight: 800; }
+    .advanced-grid { margin-top: 17px; }
+    .check-stack { display: flex; align-items: center; gap: 20px; min-height: 44px; align-self: end; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); white-space: nowrap; }
+    .check-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--teal); }
+    .actions { display: flex; gap: 10px; margin-top: 20px; }
+    button {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #087e6a, #0b9a7d);
+      box-shadow: 0 7px 16px rgba(11, 138, 114, .18);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(.96); }
+    button:focus-visible { outline: 3px solid rgba(11, 138, 114, .24); outline-offset: 2px; }
+    button.secondary { background: #31596a; box-shadow: none; }
+    button.warn { background: #a84a42; box-shadow: none; }
+    .toolbar { display: grid; grid-template-columns: minmax(360px, 1fr) 230px; gap: 12px; margin-bottom: 16px; }
+    table { width: 100%; min-width: 1540px; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: #eaf3f5; color: #506a76; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f9fcfc; }
+    tbody tr:hover { background: #edf8f5; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code { color: #17617a; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11px; word-break: break-all; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .table-empty { display: none; padding: 22px; color: var(--muted); }
+    .table-wrap.empty table { display: none; }
+    .table-wrap.empty .table-empty { display: block; }
   </style>
 </head>
 <body>
   <main>
-    <section class="panel">
-      <h1>EV Carbon Footprint Blockchain Attestation</h1>
-      <p>Charging carbon emissions, reductions, and carbon credits are recorded in an append-only hash-linked ledger.</p>
-      <p class="ok">Ledger: ledger chain is valid</p>
-      <p class="bad">Tamper check: block hash mismatch</p>
+    <section class="hero-shell section-block" id="overview">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">EV-VPP · Carbon Intelligence &amp; Trusted Ledger</p>
+          <h1>EV-VPP 碳足迹区块链存证报告</h1>
+          <p class="subtitle">展示双轨排放、减排、碳效积分和哈希链完整性，支持离线打开与筛选查看。</p>
+        </div>
+        <div class="badge-row" aria-label="报告状态">
+          <span class="badge">静态报告</span>
+          <span class="badge" id="chainBadge">账本待校验</span>
+          <span class="badge" id="tamperBadge">篡改检测待运行</span>
+        </div>
+      </header>
     </section>
-    <section class="metrics">
-      <div class="metric"><div class="label">Records</div><div class="value">12</div></div>
-      <div class="metric"><div class="label">Charge kWh</div><div class="value">277.082</div></div>
-      <div class="metric"><div class="label">Carbon kg</div><div class="value">110.951</div></div>
-      <div class="metric"><div class="label">Reduction kg</div><div class="value ok">46.986</div></div>
-      <div class="metric"><div class="label">Credits</div><div class="value ok">469.860</div></div>
+
+    <nav class="section-nav" aria-label="报告章节导航"><a href="#overview">项目概览</a><a href="#carbon">碳效表现</a><a href="#stations">站点对比</a><a href="#trust">可信存证</a><a href="#records">技术明细</a></nav>
+
+    <section class="metrics" aria-label="核心指标">
+      <div class="metric"><div class="label">链上存证记录</div><div class="value"><span id="recordCount">0</span><span class="unit">条</span></div></div>
+      <div class="metric"><div class="label">聚合充电量</div><div class="value"><span id="chargeTotal">0</span><span class="unit">kWh</span></div></div>
+      <div class="metric"><div class="label">位置口径排放</div><div class="value"><span id="carbonTotal">0</span><span class="unit">kgCO₂</span></div></div>
+      <div class="metric"><div class="label">有效减排量</div><div class="value ok"><span id="reductionTotal">0</span><span class="unit">kgCO₂</span></div></div>
+      <div class="metric"><div class="label">碳效激励积分</div><div class="value ok"><span id="creditTotal">0</span><span class="unit">pts</span></div></div>
     </section>
-    <section class="panel">
-      <h2>Attestation Records</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Session</th><th>Station</th><th>Vehicle hash</th><th>Charge</th><th>CI</th><th>Green</th><th>Carbon</th><th>Reduction</th><th>Credit</th><th>Block hash</th></tr></thead>
-          <tbody><tr><td>CS-20260616-001</td><td>ST-1</td><td><code>a09b0ecc...be112bae</code></td><td>27.183</td><td>465.4</td><td>29.6%</td><td>12.651</td><td>2.844</td><td>28.435</td><td><code>daeaa61c35...a3ee7f74d6</code></td></tr>
-<tr><td>CS-20260616-002</td><td>ST-2</td><td><code>ec8c7b37...425c489a</code></td><td>16.251</td><td>420.5</td><td>42.3%</td><td>6.834</td><td>2.429</td><td>24.288</td><td><code>09582470ea...1993b08a22</code></td></tr>
-<tr><td>CS-20260616-003</td><td>ST-3</td><td><code>12b48f39...9f85d300</code></td><td>30.094</td><td>318.0</td><td>71.3%</td><td>9.570</td><td>7.584</td><td>75.840</td><td><code>df46201042...de9823b2e4</code></td></tr>
-<tr><td>CS-20260616-004</td><td>ST-1</td><td><code>cc94e773...d3a96303</code></td><td>34.765</td><td>451.4</td><td>33.6%</td><td>15.693</td><td>4.123</td><td>41.232</td><td><code>e6bbd169cf...e362be5836</code></td></tr>
-<tr><td>CS-20260616-005</td><td>ST-2</td><td><code>62575d7b...d9119d8d</code></td><td>20.658</td><td>464.3</td><td>29.9%</td><td>9.591</td><td>2.184</td><td>21.836</td><td><code>f79ae1acc3...1e79ec4597</code></td></tr>
-<tr><td>CS-20260616-006</td><td>ST-3</td><td><code>a09b0ecc...be112bae</code></td><td>14.559</td><td>356.8</td><td>60.3%</td><td>5.194</td><td>3.105</td><td>31.046</td><td><code>df70b7b341...b115ea1613</code></td></tr>
-<tr><td>CS-20260616-007</td><td>ST-1</td><td><code>ec8c7b37...425c489a</code></td><td>8.796</td><td>426.1</td><td>40.7%</td><td>3.748</td><td>1.266</td><td>12.661</td><td><code>d74e395c56...0a3148c692</code></td></tr>
-<tr><td>CS-20260616-008</td><td>ST-2</td><td><code>12b48f39...9f85d300</code></td><td>27.497</td><td>347.8</td><td>62.9%</td><td>9.563</td><td>6.110</td><td>61.103</td><td><code>b2ee674db9...04ff259e5e</code></td></tr>
-<tr><td>CS-20260616-009</td><td>ST-3</td><td><code>cc94e773...d3a96303</code></td><td>14.613</td><td>337.8</td><td>65.7%</td><td>4.936</td><td>3.393</td><td>33.934</td><td><code>ec6ba521ad...80d6fedb18</code></td></tr>
-<tr><td>CS-20260616-010</td><td>ST-1</td><td><code>62575d7b...d9119d8d</code></td><td>32.283</td><td>469.6</td><td>28.4%</td><td>15.159</td><td>3.242</td><td>32.424</td><td><code>1a1d0801bd...ec62fc63d5</code></td></tr>
-<tr><td>CS-20260616-011</td><td>ST-2</td><td><code>a09b0ecc...be112bae</code></td><td>32.175</td><td>313.1</td><td>72.7%</td><td>10.076</td><td>8.264</td><td>82.642</td><td><code>e427a074d1...835dcb9f66</code></td></tr>
-<tr><td>CS-20260616-012</td><td>ST-3</td><td><code>ec8c7b37...425c489a</code></td><td>18.208</td><td>435.9</td><td>38.0%</td><td>7.937</td><td>2.442</td><td>24.420</td><td><code>6bc42989ec...6ce589daf0</code></td></tr></tbody>
+
+    <section class="insight-grid" aria-label="项目成果摘要">
+      <article class="insight-card"><div class="insight-label">相对基准减排</div><div class="insight-value" id="insightReduction">0.0%</div><div class="insight-copy">位置口径排放相对基准的下降比例</div></article>
+      <article class="insight-card"><div class="insight-label">聚合站点覆盖</div><div class="insight-value" id="insightStations">0 个站点</div><div class="insight-copy">当前账本中参与核算的充电站点</div></article>
+      <article class="insight-card"><div class="insight-label">数据可信质量</div><div class="insight-value" id="insightQuality">-</div><div class="insight-copy">计量与碳因子来源的综合质量评分</div></article>
+      <article class="insight-card"><div class="insight-label">链上审计状态</div><div class="insight-value" id="insightChain">待校验</div><div class="insight-copy">区块哈希与前序指针完整性验证</div></article>
+    </section>
+
+    <div class="section-heading section-block" id="carbon">
+      <div><p class="eyebrow">01 · Carbon Performance</p><h2>碳效表现与减排成果</h2></div>
+      <p>从单次充电会话趋势与整体碳效构成两个视角，展示 EV 聚合调度产生的能源与减排价值。</p>
+    </div>
+    <section class="visual-dashboard carbon-dashboard" aria-label="碳效表现可视化">
+      <div class="panel visual-trend">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">趋势</p>
+            <h2>会话趋势总览</h2>
+          </div>
+        </div>
+        <div class="chart-box" id="trendBox"><canvas id="trendChart" role="img" aria-label="按会话展示充电量、位置排放、减排和碳效积分趋势"></canvas><div class="empty">暂无存证记录，提交或重置样例后显示趋势。</div></div>
+      </div>
+      <div class="panel visual-composition">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">碳效</p>
+            <h2>碳效构成</h2>
+          </div>
+        </div>
+        <div class="chart-box" id="compositionBox">
+          <canvas id="compositionChart" role="img" aria-label="实际碳排与已减排量构成"></canvas>
+          <div class="donut-center"><strong id="compositionRate">0.0%</strong><span>相对基准减排率</span><span id="compositionBaseline">基准 0 kg</span></div>
+          <div class="empty">暂无碳效构成数据。</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading section-block" id="stations">
+      <div><p class="eyebrow">02 · Station Intelligence</p><h2>站点运行与绿色效率</h2></div>
+      <p>对比各聚合站点的充电负荷、减排贡献与碳强度，定位更具绿色调度价值的运行场景。</p>
+    </div>
+    <section class="visual-dashboard station-dashboard" aria-label="站点运行可视化">
+      <div class="panel visual-station">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">站点</p>
+            <h2>站点汇总</h2>
+          </div>
+        </div>
+        <div class="chart-box" id="stationBox"><canvas id="stationChart" role="img" aria-label="各站点充电量、位置排放和碳效积分汇总"></canvas><div class="empty">暂无站点汇总数据。</div></div>
+      </div>
+      <div class="panel visual-efficiency">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">效率</p>
+            <h2>站点绿色效率</h2>
+          </div>
+        </div>
+        <div class="chart-box" id="efficiencyBox"><canvas id="efficiencyChart" role="img" aria-label="各站点加权绿电比例和实际碳强度对比"></canvas><div class="empty">暂无站点效率数据。</div></div>
+      </div>
+      <div class="panel visual-green">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">绿电</p>
+            <h2>绿电比例与碳强度</h2>
+          </div>
+        </div>
+        <div class="chart-box" id="greenBox"><canvas id="greenChart" role="img" aria-label="各会话绿电比例、碳强度和充电量关系"></canvas><div class="empty">暂无绿电比例数据。</div></div>
+      </div>
+    </section>
+
+    <div class="section-heading section-block" id="trust">
+      <div><p class="eyebrow">03 · Trusted Attestation</p><h2>区块链可信存证</h2></div>
+      <p>以哈希链验证、篡改识别和区块连接关系支撑碳数据的可追溯、可核验与可审计。</p>
+    </div>
+    <section class="trust-grid" aria-label="可信存证状态">
+      <section class="panel ledger-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Ledger Integrity</p>
+            <h2>链式完整性</h2>
+            <p class="section-note">核验账本首尾哈希、链连接状态、市场口径排放及积分策略版本。</p>
+          </div>
+        </div>
+        <div class="summary-grid">
+          <div class="status-card"><div class="label">链验证</div><strong id="verifyText">-</strong></div>
+          <div class="status-card"><div class="label">篡改检测</div><strong id="tamperText">-</strong></div>
+          <div class="status-card"><div class="label">首条存证 hash</div><code id="firstHash">-</code></div>
+          <div class="status-card"><div class="label">最新区块 hash</div><code id="lastHash">-</code></div>
+          <div class="status-card"><div class="label">市场口径排放</div><strong id="marketTotal">-</strong></div>
+          <div class="status-card"><div class="label">平均数据质量</div><strong id="qualityAverage">-</strong></div>
+          <div class="status-card"><div class="label">积分策略版本</div><code id="policyVersions">-</code></div>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite">报告数据已加载，当前为离线只读视图。</div>
+      </section>
+      <section class="panel visual-ledger">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Block Connections</p>
+            <h2>最近区块连接</h2>
+          </div>
+        </div>
+        <div class="ledger-flow" id="ledgerFlow" role="img" aria-label="最近五个碳存证区块的哈希连接状态"></div>
+      </section>
+    </section>
+
+
+
+    <section class="panel section-block" id="records">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Technical Records</p>
+          <h2>技术明细与审计记录</h2>
+          <p class="section-note">完整保留会话、核算口径、数据质量、积分策略与区块哈希，支持站点筛选和关键字检索。</p>
+        </div>
+        <span class="section-index">04</span>
+      </div>
+      <div class="toolbar">
+        <input id="recordSearch" aria-label="搜索存证记录" placeholder="搜索 session、站点、凭证或 hash">
+        <select id="stationFilter" aria-label="按站点筛选"><option value="">全部站点</option></select>
+      </div>
+      <div class="table-wrap" id="recordsWrap">
+        <table aria-label="碳足迹存证技术明细">
+          <thead>
+            <tr>
+              <th scope="col">Session</th><th scope="col">站点</th><th scope="col">车辆 hash</th><th scope="col" class="num">充电</th><th scope="col" class="num">CI</th><th scope="col" class="num">绿电</th><th scope="col" class="num">位置排放</th><th scope="col" class="num">市场排放</th><th scope="col" class="num">减排</th><th scope="col" class="num">质量</th><th scope="col" class="num">碳效积分</th><th scope="col">策略</th><th scope="col">区块 hash</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
         </table>
+        <div class="table-empty" id="recordsEmpty">没有匹配的存证记录。</div>
       </div>
     </section>
   </main>
+
+  <script src="assets/chart.umd.min.js"></script>
+  <script id="pageConfig" type="application/json">{"mode": "report"}</script>
+  <script id="initialRecords" type="application/json">[{"index": 0, "timestamp": 1783672228.9096792, "tx_type": "GENESIS", "payload": {"message": "EV-VPP 联邦治理账本初始化"}, "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000", "block_hash": "2f34c45c345a2133403be4f398fee1f2f62330f51b560db1b28229a0264b5252"}, {"index": 1, "timestamp": 1783672228.956112, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260601-3D0479E68483", "vehicle_hash": "1340e7e5ea021fae770f545fdffea3b4a27c322042630c02cb3a707e5c7afa09", "station_id": "ST-HIGHWAY", "started_at": "2026-06-01T10:07:03.620943+00:00", "charge_kwh": 38.395, "grid_ci_g_per_kwh": 273.832, "green_energy_ratio": 0.5321, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 10.51378, "location_carbon_kg": 10.51378, "market_carbon_kg": 20.372387, "baseline_carbon_kg": 20.372387, "carbon_reduction_kg": 9.858607, "reduction_rate": 0.48392, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 91.829973, "carbon_credit": 91.829973}, "prev_hash": "2f34c45c345a2133403be4f398fee1f2f62330f51b560db1b28229a0264b5252", "block_hash": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9"}, {"index": 2, "timestamp": 1783672228.9563699, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260601-D6FFF9026F09", "vehicle_hash": "2650e6e73bc3cf41eaaaf0282aeb69f4605fb5cdc7bd7aabaa2ccfd48c47aaf0", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-01T14:57:33.813757+00:00", "charge_kwh": 11.443, "grid_ci_g_per_kwh": 270.994, "green_energy_ratio": 0.5713, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 3.100984, "location_carbon_kg": 3.100984, "market_carbon_kg": 6.071656, "baseline_carbon_kg": 6.071656, "carbon_reduction_kg": 2.970671, "reduction_rate": 0.489269, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 27.730499, "carbon_credit": 27.730499}, "prev_hash": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9", "block_hash": "35287949d08a1fa978ee578703a365af41a9b8b59ab4aaebe20433d25bcc3a6d"}, {"index": 3, "timestamp": 1783672228.95649, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260601-6421B6454189", "vehicle_hash": "50a0c93044dc290f308043408e4b965fb57c56cbec27480fa307ffbc66d3c3d6", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-01T15:01:32.691626+00:00", "charge_kwh": 10.92, "grid_ci_g_per_kwh": 292.765, "green_energy_ratio": 0.5395, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 3.196994, "location_carbon_kg": 3.196994, "market_carbon_kg": 5.794152, "baseline_carbon_kg": 5.794152, "carbon_reduction_kg": 2.597158, "reduction_rate": 0.448238, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 23.844229, "carbon_credit": 23.844229}, "prev_hash": "35287949d08a1fa978ee578703a365af41a9b8b59ab4aaebe20433d25bcc3a6d", "block_hash": "6ad3ca3ec0eb199feaa7ca31e343a68bae924606a9739c50f6ede439baa9b032"}, {"index": 4, "timestamp": 1783672228.95662, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260601-9175199F23A7", "vehicle_hash": "86fcc7312698bec4b6c3202326f6f08c121e25c9134b00c751ca601c9a04269b", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-01T19:02:34.728503+00:00", "charge_kwh": 16.713, "grid_ci_g_per_kwh": 468.714, "green_energy_ratio": 0.1938, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 7.833617, "location_carbon_kg": 7.833617, "market_carbon_kg": 8.867918, "baseline_carbon_kg": 8.867918, "carbon_reduction_kg": 1.034301, "reduction_rate": 0.116634, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 8.209635, "carbon_credit": 8.209635}, "prev_hash": "6ad3ca3ec0eb199feaa7ca31e343a68bae924606a9739c50f6ede439baa9b032", "block_hash": "3767f371592f829eeae7f2cb8e6c203f05104ef19df1f52a22d311e261acbb87"}, {"index": 5, "timestamp": 1783672228.956713, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260603-5E51065B4A2F", "vehicle_hash": "d3115fb8259a74df27f86e45f27caa72c112698b84fab69ea9e80544231a8c5b", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-03T17:05:42.776739+00:00", "charge_kwh": 11.101, "grid_ci_g_per_kwh": 386.602, "green_energy_ratio": 0.2996, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 4.291669, "location_carbon_kg": 4.291669, "market_carbon_kg": 5.890191, "baseline_carbon_kg": 5.890191, "carbon_reduction_kg": 1.598522, "reduction_rate": 0.271387, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 13.615732, "carbon_credit": 13.615732}, "prev_hash": "3767f371592f829eeae7f2cb8e6c203f05104ef19df1f52a22d311e261acbb87", "block_hash": "b0d125956e4b5adc4a7a390d4b592e8b438e52509679a3993b93d6a3078c16a4"}, {"index": 6, "timestamp": 1783672228.956806, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260603-AD47996C6D6E", "vehicle_hash": "a6be68110eec9de2150fab7934f740c733fa2935cef2cf0f1ec386a691b64bec", "station_id": "ST-HIGHWAY", "started_at": "2026-06-03T18:09:00.874664+00:00", "charge_kwh": 42.612, "grid_ci_g_per_kwh": 422.95, "green_energy_ratio": 0.2302, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 18.022745, "location_carbon_kg": 18.022745, "market_carbon_kg": 22.609927, "baseline_carbon_kg": 22.609927, "carbon_reduction_kg": 4.587182, "reduction_rate": 0.202884, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 37.893852, "carbon_credit": 37.893852}, "prev_hash": "b0d125956e4b5adc4a7a390d4b592e8b438e52509679a3993b93d6a3078c16a4", "block_hash": "cab13b16550a587f45e5f79e5b6b49b5091825e541dd06473bfda6088df3e5b3"}, {"index": 7, "timestamp": 1783672228.956925, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260604-B293AEBE7D6B", "vehicle_hash": "8c853c359642b8751e708afd3147eb9259ccbe23394a08fe77702b663153a01b", "station_id": "ST-HIGHWAY", "started_at": "2026-06-04T11:42:02.406949+00:00", "charge_kwh": 43.039, "grid_ci_g_per_kwh": 271.416, "green_energy_ratio": 0.5341, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 11.681473, "location_carbon_kg": 11.681473, "market_carbon_kg": 22.836493, "baseline_carbon_kg": 22.836493, "carbon_reduction_kg": 11.15502, "reduction_rate": 0.488473, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 104.096142, "carbon_credit": 104.096142}, "prev_hash": "cab13b16550a587f45e5f79e5b6b49b5091825e541dd06473bfda6088df3e5b3", "block_hash": "81865970a5518ffb5f5ad181a2fe820d2fccb0de288882e08f4213a2d8801a88"}, {"index": 8, "timestamp": 1783672228.957015, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260605-207000A5439E", "vehicle_hash": "918a80df149ea36226c58a254052a0f3017ff6622b31e46b1fd52c193cbbe990", "station_id": "ST-HIGHWAY", "started_at": "2026-06-05T08:38:55.341072+00:00", "charge_kwh": 28.869, "grid_ci_g_per_kwh": 311.609, "green_energy_ratio": 0.4874, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.99584, "location_carbon_kg": 8.99584, "market_carbon_kg": 15.317891, "baseline_carbon_kg": 15.317891, "carbon_reduction_kg": 6.322051, "reduction_rate": 0.412723, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 57.200101, "carbon_credit": 57.200101}, "prev_hash": "81865970a5518ffb5f5ad181a2fe820d2fccb0de288882e08f4213a2d8801a88", "block_hash": "121fc4f415567ae41d9e55e2a6fceec6e68d4892776a3653e88ef2c1366aa4f4"}, {"index": 9, "timestamp": 1783672228.9571068, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260605-4FE005356803", "vehicle_hash": "7dc9054bd6f093b30ae70c4d137ff0497423df419c4cb27907d08e3eabd06518", "station_id": "ST-OFFICE", "started_at": "2026-06-05T10:30:16.033769+00:00", "charge_kwh": 29.256, "grid_ci_g_per_kwh": 282.513, "green_energy_ratio": 0.5871, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.2652, "location_carbon_kg": 8.2652, "market_carbon_kg": 15.523234, "baseline_carbon_kg": 15.523234, "carbon_reduction_kg": 7.258033, "reduction_rate": 0.467559, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 67.161105, "carbon_credit": 67.161105}, "prev_hash": "121fc4f415567ae41d9e55e2a6fceec6e68d4892776a3653e88ef2c1366aa4f4", "block_hash": "edcb90254d6086ce6477e97c9a22acab34ab248282d2aea6a50344a510aa6985"}, {"index": 10, "timestamp": 1783672228.957224, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260605-28AF79A324F9", "vehicle_hash": "eed7ff80eb8baa3577d22346acf0f6a64ac3adfd592ddc99cfb383b513f5250b", "station_id": "ST-RESIDENTIAL", "started_at": "2026-06-05T11:16:02.046463+00:00", "charge_kwh": 11.366, "grid_ci_g_per_kwh": 278.952, "green_energy_ratio": 0.6125, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 3.170568, "location_carbon_kg": 3.170568, "market_carbon_kg": 6.0308, "baseline_carbon_kg": 6.0308, "carbon_reduction_kg": 2.860231, "reduction_rate": 0.474271, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 26.538697, "carbon_credit": 26.538697}, "prev_hash": "edcb90254d6086ce6477e97c9a22acab34ab248282d2aea6a50344a510aa6985", "block_hash": "8c99f77abfa1bddfe57796cc808972bc7ca819ef48958fb12444ae36dc66eb66"}, {"index": 11, "timestamp": 1783672228.9573061, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260605-09F76EC338CF", "vehicle_hash": "ecec5124f1b6339e435f98963f086fcaaf87da39a0446c61b1defa4b5e80fb75", "station_id": "ST-HIGHWAY", "started_at": "2026-06-05T19:21:28.569295+00:00", "charge_kwh": 40.469, "grid_ci_g_per_kwh": 443.161, "green_energy_ratio": 0.21, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 17.934283, "location_carbon_kg": 17.934283, "market_carbon_kg": 21.472851, "baseline_carbon_kg": 21.472851, "carbon_reduction_kg": 3.538569, "reduction_rate": 0.164793, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 28.726005, "carbon_credit": 28.726005}, "prev_hash": "8c99f77abfa1bddfe57796cc808972bc7ca819ef48958fb12444ae36dc66eb66", "block_hash": "fe3d0c3dddc4ee83ae53936671ebaa45bd123ccdbc51c6f0575df4279dbc2c42"}, {"index": 12, "timestamp": 1783672228.957493, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260605-824BEAE98465", "vehicle_hash": "494cad669a1461a379be2d08678c1ec489ea47f83d0d6911babffc21305c8d59", "station_id": "ST-RESIDENTIAL", "started_at": "2026-06-05T20:36:39.616895+00:00", "charge_kwh": 35.107, "grid_ci_g_per_kwh": 444.162, "green_energy_ratio": 0.1521, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 15.593195, "location_carbon_kg": 15.593195, "market_carbon_kg": 18.627774, "baseline_carbon_kg": 18.627774, "carbon_reduction_kg": 3.034579, "reduction_rate": 0.162906, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 24.61316, "carbon_credit": 24.61316}, "prev_hash": "fe3d0c3dddc4ee83ae53936671ebaa45bd123ccdbc51c6f0575df4279dbc2c42", "block_hash": "fa222f14ec25d040064f1617700c156e81c33765c27ec1f1689ff25d4e0bfbe0"}, {"index": 13, "timestamp": 1783672228.9576719, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260606-9A253EBE3F8C", "vehicle_hash": "08b228eae30853a5e23ffc677adb55ee63f0d0898841d891fba1f066fbcc73a3", "station_id": "ST-HIGHWAY", "started_at": "2026-06-06T13:15:22.155893+00:00", "charge_kwh": 38.104, "grid_ci_g_per_kwh": 291.33, "green_energy_ratio": 0.548, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 11.100838, "location_carbon_kg": 11.100838, "market_carbon_kg": 20.217982, "baseline_carbon_kg": 20.217982, "carbon_reduction_kg": 9.117144, "reduction_rate": 0.450942, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 83.795979, "carbon_credit": 83.795979}, "prev_hash": "fa222f14ec25d040064f1617700c156e81c33765c27ec1f1689ff25d4e0bfbe0", "block_hash": "1509212eb7b3cfbfb69d074eda71c918fa13b41d5826310fa1734fe56b2e53d8"}, {"index": 14, "timestamp": 1783672228.957767, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260606-FF6F0115121E", "vehicle_hash": "7f31f216f75fc8fad92e53390082677202f0100ece8d5ee925272a2e46559ea2", "station_id": "ST-HIGHWAY", "started_at": "2026-06-06T21:13:03.880609+00:00", "charge_kwh": 36.538, "grid_ci_g_per_kwh": 479.767, "green_energy_ratio": 0.1531, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 17.529727, "location_carbon_kg": 17.529727, "market_carbon_kg": 19.387063, "baseline_carbon_kg": 19.387063, "carbon_reduction_kg": 1.857336, "reduction_rate": 0.095803, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 14.597289, "carbon_credit": 14.597289}, "prev_hash": "1509212eb7b3cfbfb69d074eda71c918fa13b41d5826310fa1734fe56b2e53d8", "block_hash": "f9ccd9b32a0a79b04e401305223477d33871c8e7b053a50c68f74b89a96b51b9"}, {"index": 15, "timestamp": 1783672228.957879, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260606-B16AB63F163E", "vehicle_hash": "00be223b0d50a89cd2c2d950e8bc38ea54a570450a282a194961b540a49fba60", "station_id": "ST-HIGHWAY", "started_at": "2026-06-06T21:26:10.607359+00:00", "charge_kwh": 40.254, "grid_ci_g_per_kwh": 449.774, "green_energy_ratio": 0.153, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 18.105203, "location_carbon_kg": 18.105203, "market_carbon_kg": 21.358772, "baseline_carbon_kg": 21.358772, "carbon_reduction_kg": 3.25357, "reduction_rate": 0.152329, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 26.260328, "carbon_credit": 26.260328}, "prev_hash": "f9ccd9b32a0a79b04e401305223477d33871c8e7b053a50c68f74b89a96b51b9", "block_hash": "1fbc392312deae8aed769907f0a951d7fa147c9352e0b6b9bd86bc9b8e0db644"}, {"index": 16, "timestamp": 1783672228.957998, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260606-5472C076C1A3", "vehicle_hash": "61839a3efe6c42b30f348b8544ec38873d65d17a521a36261e58705e64e4c451", "station_id": "ST-HIGHWAY", "started_at": "2026-06-06T23:06:04.218516+00:00", "charge_kwh": 35.864, "grid_ci_g_per_kwh": 451.438, "green_energy_ratio": 0.1925, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 16.190372, "location_carbon_kg": 16.190372, "market_carbon_kg": 19.029438, "baseline_carbon_kg": 19.029438, "carbon_reduction_kg": 2.839066, "reduction_rate": 0.149193, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 22.881382, "carbon_credit": 22.881382}, "prev_hash": "1fbc392312deae8aed769907f0a951d7fa147c9352e0b6b9bd86bc9b8e0db644", "block_hash": "48f8a287e98d2cd20d95fa522026f5d16f2c6dac2075c64a3432c865d6f90c04"}, {"index": 17, "timestamp": 1783672228.958082, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260607-61A9E1C34163", "vehicle_hash": "ae612f2c97488e8e5225ad99497e65ed63ca23378782fcf56d49d6b1e1281a0e", "station_id": "ST-HIGHWAY", "started_at": "2026-06-07T10:36:13.906799+00:00", "charge_kwh": 44.395, "grid_ci_g_per_kwh": 295.225, "green_energy_ratio": 0.5235, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 13.106514, "location_carbon_kg": 13.106514, "market_carbon_kg": 23.555987, "baseline_carbon_kg": 23.555987, "carbon_reduction_kg": 10.449473, "reduction_rate": 0.443602, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 95.753809, "carbon_credit": 95.753809}, "prev_hash": "48f8a287e98d2cd20d95fa522026f5d16f2c6dac2075c64a3432c865d6f90c04", "block_hash": "c928dbb4a6b966e393245dc17ffe2cbc4803cd7f2ae77497db6f14abb63df373"}, {"index": 18, "timestamp": 1783672228.958178, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260607-E8DFE26EA96D", "vehicle_hash": "050889241144647576b23a4d7273d024476ed07acd85ce45790928636adcb635", "station_id": "ST-HIGHWAY", "started_at": "2026-06-07T18:52:02.851288+00:00", "charge_kwh": 29.719, "grid_ci_g_per_kwh": 426.114, "green_energy_ratio": 0.2082, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 12.663682, "location_carbon_kg": 12.663682, "market_carbon_kg": 15.768901, "baseline_carbon_kg": 15.768901, "carbon_reduction_kg": 3.105219, "reduction_rate": 0.19692, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 25.5822, "carbon_credit": 25.5822}, "prev_hash": "c928dbb4a6b966e393245dc17ffe2cbc4803cd7f2ae77497db6f14abb63df373", "block_hash": "84bfb6981fee57e44289d4e95066b18484449eb9bc6d91b3a968f0246b34a806"}, {"index": 19, "timestamp": 1783672228.9582899, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260608-E3ADBEC8C1DF", "vehicle_hash": "87202070ed35b5b8cf2b286dc44788786025341f9b0afa38c3500d116ed20bbc", "station_id": "ST-HIGHWAY", "started_at": "2026-06-08T14:20:36.231813+00:00", "charge_kwh": 35.841, "grid_ci_g_per_kwh": 272.286, "green_energy_ratio": 0.5833, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 9.759003, "location_carbon_kg": 9.759003, "market_carbon_kg": 19.017235, "baseline_carbon_kg": 19.017235, "carbon_reduction_kg": 9.258232, "reduction_rate": 0.486834, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 86.338816, "carbon_credit": 86.338816}, "prev_hash": "84bfb6981fee57e44289d4e95066b18484449eb9bc6d91b3a968f0246b34a806", "block_hash": "32274f4443e396f244f78c1a02281aa6ff16e1c4311338eb1a7de10b5e8ada4c"}, {"index": 20, "timestamp": 1783672228.9583879, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260608-BF69E95B14F5", "vehicle_hash": "658e4201c4633734ca9d56f043a43e6f9ab6c00f0057488da4d441d6090ff72d", "station_id": "ST-HIGHWAY", "started_at": "2026-06-08T16:02:52.513105+00:00", "charge_kwh": 25.445, "grid_ci_g_per_kwh": 353.688, "green_energy_ratio": 0.4607, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.999591, "location_carbon_kg": 8.999591, "market_carbon_kg": 13.501117, "baseline_carbon_kg": 13.501117, "carbon_reduction_kg": 4.501526, "reduction_rate": 0.333419, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 39.389793, "carbon_credit": 39.389793}, "prev_hash": "32274f4443e396f244f78c1a02281aa6ff16e1c4311338eb1a7de10b5e8ada4c", "block_hash": "76fe38e2264ea9a92ce45b72d46de50515641c868e6e2b46a68b6352b917e76d"}, {"index": 21, "timestamp": 1783672228.958511, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-26B27BDB3035", "vehicle_hash": "83c37d3b7b6ee89320aa5822e72886500785be3a68d8d87ca8356cddfefe3da8", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T06:07:35.534136+00:00", "charge_kwh": 29.091, "grid_ci_g_per_kwh": 479.446, "green_energy_ratio": 0.1185, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 13.947564, "location_carbon_kg": 13.947564, "market_carbon_kg": 15.435685, "baseline_carbon_kg": 15.435685, "carbon_reduction_kg": 1.488121, "reduction_rate": 0.096408, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 11.698907, "carbon_credit": 11.698907}, "prev_hash": "76fe38e2264ea9a92ce45b72d46de50515641c868e6e2b46a68b6352b917e76d", "block_hash": "9eb3362aa34219de2c5a037248555c8b3b7a1daa8513bc26d2fe64aee8799bc8"}, {"index": 22, "timestamp": 1783672228.958615, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-370C059EA39C", "vehicle_hash": "5a46cf22286b25dd59ca27aa1611629cc3d42d22e1920fed416b9c2588fe13c3", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T08:50:56.967522+00:00", "charge_kwh": 23.76, "grid_ci_g_per_kwh": 323.578, "green_energy_ratio": 0.4282, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 7.688213, "location_carbon_kg": 7.688213, "market_carbon_kg": 12.607056, "baseline_carbon_kg": 12.607056, "carbon_reduction_kg": 4.918843, "reduction_rate": 0.390166, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 44.088187, "carbon_credit": 44.088187}, "prev_hash": "9eb3362aa34219de2c5a037248555c8b3b7a1daa8513bc26d2fe64aee8799bc8", "block_hash": "433dd1d7e8b44baa6e64ac8945d41809d32b6c0eecfb9d5299d1785cd07fe847"}, {"index": 23, "timestamp": 1783672228.958695, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-B4BA7431D5DC", "vehicle_hash": "037ea778937eddabf0d4d73fca676bfaf27848fbd637f1f2c248b1b8c6f29eb6", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T11:13:28.026787+00:00", "charge_kwh": 28.473, "grid_ci_g_per_kwh": 234.699, "green_energy_ratio": 0.6503, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 6.682585, "location_carbon_kg": 6.682585, "market_carbon_kg": 15.107774, "baseline_carbon_kg": 15.107774, "carbon_reduction_kg": 8.425189, "reduction_rate": 0.557672, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 80.808278, "carbon_credit": 80.808278}, "prev_hash": "433dd1d7e8b44baa6e64ac8945d41809d32b6c0eecfb9d5299d1785cd07fe847", "block_hash": "364663fe91b0193357c00d73a0b317b25b1675e5f7f38104a4cb5e1468578eee"}, {"index": 24, "timestamp": 1783672228.958772, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-221823EC4CE8", "vehicle_hash": "9c5f948f0d012d38155e19983e0c07e93186d8d21bb7cc032be8fe50bd5ce0a6", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-09T13:18:13.307084+00:00", "charge_kwh": 17.438, "grid_ci_g_per_kwh": 262.962, "green_energy_ratio": 0.5609, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 4.585531, "location_carbon_kg": 4.585531, "market_carbon_kg": 9.252603, "baseline_carbon_kg": 9.252603, "carbon_reduction_kg": 4.667071, "reduction_rate": 0.504406, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 43.830912, "carbon_credit": 43.830912}, "prev_hash": "364663fe91b0193357c00d73a0b317b25b1675e5f7f38104a4cb5e1468578eee", "block_hash": "326e8b542b5843667595d92a9581c53051ff181087dfc61b09693aea4bfff603"}, {"index": 25, "timestamp": 1783672228.958869, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-632D80B2D153", "vehicle_hash": "ffeeefa2045c18361ad7dd486516ee74ecd532db16d4be6ce4f4da783bd4e667", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T13:45:22.832918+00:00", "charge_kwh": 42.665, "grid_ci_g_per_kwh": 261.184, "green_energy_ratio": 0.598, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 11.143415, "location_carbon_kg": 11.143415, "market_carbon_kg": 22.638049, "baseline_carbon_kg": 22.638049, "carbon_reduction_kg": 11.494634, "reduction_rate": 0.507757, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 108.096566, "carbon_credit": 108.096566}, "prev_hash": "326e8b542b5843667595d92a9581c53051ff181087dfc61b09693aea4bfff603", "block_hash": "fbc5ff676c4b673db82397538759121d41efaf928942e68648e8539744d83ca7"}, {"index": 26, "timestamp": 1783672228.958951, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-A606AE65F6B4", "vehicle_hash": "4e778fe8eb5356bd817890d95a2f710c9a0b977f8bea404e109a7e820e69d815", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T14:17:51.832134+00:00", "charge_kwh": 38.078, "grid_ci_g_per_kwh": 262.336, "green_energy_ratio": 0.5731, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 9.98923, "location_carbon_kg": 9.98923, "market_carbon_kg": 20.204187, "baseline_carbon_kg": 20.204187, "carbon_reduction_kg": 10.214957, "reduction_rate": 0.505586, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 95.979201, "carbon_credit": 95.979201}, "prev_hash": "fbc5ff676c4b673db82397538759121d41efaf928942e68648e8539744d83ca7", "block_hash": "f2146e59bc5a3db48ce07db2a79d6bb32fccebbb8e12bbf1a0478d40b31d0355"}, {"index": 27, "timestamp": 1783672228.95903, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-3962AE5034F2", "vehicle_hash": "9bd9596e342bb66a04117c76a37d29ddf569423fdb023b8a3a991bfffac65ef1", "station_id": "ST-HIGHWAY", "started_at": "2026-06-09T14:42:22.919710+00:00", "charge_kwh": 24.652, "grid_ci_g_per_kwh": 352.418, "green_energy_ratio": 0.4988, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.687809, "location_carbon_kg": 8.687809, "market_carbon_kg": 13.080351, "baseline_carbon_kg": 13.080351, "carbon_reduction_kg": 4.392543, "reduction_rate": 0.335812, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 38.475582, "carbon_credit": 38.475582}, "prev_hash": "f2146e59bc5a3db48ce07db2a79d6bb32fccebbb8e12bbf1a0478d40b31d0355", "block_hash": "432885d32134ca43f0380854d19eb0992ea7e3b8bb7c9a988c9475694f526408"}, {"index": 28, "timestamp": 1783672228.959126, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260609-7E8B1B75E5CF", "vehicle_hash": "4e0070d8818ac08cb76b4cb7f29fc52aaff79327f9938de2c261ca9824b82acd", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-09T21:01:57.258873+00:00", "charge_kwh": 31.109, "grid_ci_g_per_kwh": 444.708, "green_energy_ratio": 0.2259, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 13.834421, "location_carbon_kg": 13.834421, "market_carbon_kg": 16.506435, "baseline_carbon_kg": 16.506435, "carbon_reduction_kg": 2.672014, "reduction_rate": 0.161877, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 21.662124, "carbon_credit": 21.662124}, "prev_hash": "432885d32134ca43f0380854d19eb0992ea7e3b8bb7c9a988c9475694f526408", "block_hash": "8e7ea279b3ce31eadbcd525f6404cf38070172848033972f57e200d53d830b67"}, {"index": 29, "timestamp": 1783672228.9592052, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260610-107B718A4E61", "vehicle_hash": "aa91e38de1cbb0e31a18ba4ae87829d2ce0a40e205a311a0df92e153ebcbcd03", "station_id": "ST-HIGHWAY", "started_at": "2026-06-10T09:25:47.766588+00:00", "charge_kwh": 31.517, "grid_ci_g_per_kwh": 281.478, "green_energy_ratio": 0.4988, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.871342, "location_carbon_kg": 8.871342, "market_carbon_kg": 16.72292, "baseline_carbon_kg": 16.72292, "carbon_reduction_kg": 7.851578, "reduction_rate": 0.46951, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 72.710814, "carbon_credit": 72.710814}, "prev_hash": "8e7ea279b3ce31eadbcd525f6404cf38070172848033972f57e200d53d830b67", "block_hash": "ace464c7f1d46e705372b1c7c72d7a29bf32d7052011882f37a8be626a5294bc"}, {"index": 30, "timestamp": 1783672228.959282, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260610-5664D7F25A5F", "vehicle_hash": "87d524ac7439866ae23102a963d0397190882283747e6bcdeb71604356907d46", "station_id": "ST-HIGHWAY", "started_at": "2026-06-10T12:47:33.444498+00:00", "charge_kwh": 41.069, "grid_ci_g_per_kwh": 226.327, "green_energy_ratio": 0.657, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 9.295024, "location_carbon_kg": 9.295024, "market_carbon_kg": 21.791211, "baseline_carbon_kg": 21.791211, "carbon_reduction_kg": 12.496188, "reduction_rate": 0.573451, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 120.593718, "carbon_credit": 120.593718}, "prev_hash": "ace464c7f1d46e705372b1c7c72d7a29bf32d7052011882f37a8be626a5294bc", "block_hash": "d9fe6c6cf2a958763edf993a946d3ab45984f6270ad0fa3d7e2c808454b495f2"}, {"index": 31, "timestamp": 1783672228.9593742, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260610-2D85463A5685", "vehicle_hash": "9151cfce4c2816a42586e2350d9433687823fb75c6008169aa90a52a6e970f2b", "station_id": "ST-HIGHWAY", "started_at": "2026-06-10T14:01:06.879225+00:00", "charge_kwh": 38.272, "grid_ci_g_per_kwh": 223.572, "green_energy_ratio": 0.6602, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.556548, "location_carbon_kg": 8.556548, "market_carbon_kg": 20.307123, "baseline_carbon_kg": 20.307123, "carbon_reduction_kg": 11.750576, "reduction_rate": 0.578643, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 113.627025, "carbon_credit": 113.627025}, "prev_hash": "d9fe6c6cf2a958763edf993a946d3ab45984f6270ad0fa3d7e2c808454b495f2", "block_hash": "23739065d80ab30a68d324856d0bfce632b0ce75631b3795aac09fdc867c90e4"}, {"index": 32, "timestamp": 1783672228.959452, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260611-B0829F12258F", "vehicle_hash": "8ea1aab01064e86f7a61dddaa736c18b040da93ce0c8dc416c2cb2490119be4b", "station_id": "ST-HIGHWAY", "started_at": "2026-06-11T14:23:47.732598+00:00", "charge_kwh": 22.531, "grid_ci_g_per_kwh": 263.26, "green_energy_ratio": 0.5441, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 5.931511, "location_carbon_kg": 5.931511, "market_carbon_kg": 11.954949, "baseline_carbon_kg": 11.954949, "carbon_reduction_kg": 6.023438, "reduction_rate": 0.503845, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 56.556571, "carbon_credit": 56.556571}, "prev_hash": "23739065d80ab30a68d324856d0bfce632b0ce75631b3795aac09fdc867c90e4", "block_hash": "71ae05558c5d153d6f21b5c1f758038c0a969e665d3d8e5eddda4aa64300fd1d"}, {"index": 33, "timestamp": 1783672228.959529, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260612-85AAF94DA631", "vehicle_hash": "56731f24adaeb89060bf3ce5080167f82a009e171d2dc7fe76c7470cc5e754d2", "station_id": "ST-HIGHWAY", "started_at": "2026-06-12T09:04:03.753071+00:00", "charge_kwh": 27.043, "grid_ci_g_per_kwh": 319.709, "green_energy_ratio": 0.4884, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 8.64589, "location_carbon_kg": 8.64589, "market_carbon_kg": 14.349016, "baseline_carbon_kg": 14.349016, "carbon_reduction_kg": 5.703125, "reduction_rate": 0.397458, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 51.273754, "carbon_credit": 51.273754}, "prev_hash": "71ae05558c5d153d6f21b5c1f758038c0a969e665d3d8e5eddda4aa64300fd1d", "block_hash": "a89f9e961b170e55e1af86a736e4f66b9427e5caa89328216edb6ecc306fc2e9"}, {"index": 34, "timestamp": 1783672228.95962, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260612-C7A39323D980", "vehicle_hash": "e2109b940b52e4050b5f834e1dc9886a62dcd5901c4f9687e69558557f426eeb", "station_id": "ST-OFFICE", "started_at": "2026-06-12T11:23:27.463872+00:00", "charge_kwh": 31.487, "grid_ci_g_per_kwh": 236.81, "green_energy_ratio": 0.6376, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 7.456436, "location_carbon_kg": 7.456436, "market_carbon_kg": 16.707002, "baseline_carbon_kg": 16.707002, "carbon_reduction_kg": 9.250566, "reduction_rate": 0.553694, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 88.586676, "carbon_credit": 88.586676}, "prev_hash": "a89f9e961b170e55e1af86a736e4f66b9427e5caa89328216edb6ecc306fc2e9", "block_hash": "026620a2e832db9f60a3e7beba008331e6c51e54687030a6456335e3f5013d2c"}, {"index": 35, "timestamp": 1783672228.959698, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260612-F2A4B4A30240", "vehicle_hash": "21233b068a6e3b9d1396d517afb85944a52d41cf00ea5aa62367aed3a20b2d10", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-12T17:51:33.090920+00:00", "charge_kwh": 16.448, "grid_ci_g_per_kwh": 454.051, "green_energy_ratio": 0.1874, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 7.468231, "location_carbon_kg": 7.468231, "market_carbon_kg": 8.727309, "baseline_carbon_kg": 8.727309, "carbon_reduction_kg": 1.259078, "reduction_rate": 0.144269, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 10.124256, "carbon_credit": 10.124256}, "prev_hash": "026620a2e832db9f60a3e7beba008331e6c51e54687030a6456335e3f5013d2c", "block_hash": "c6eab8b9c81d9ae34ea16ebefc7c46a6bbcbe4a33c278d146e190293688b1471"}, {"index": 36, "timestamp": 1783672228.959777, "tx_type": "CARBON_FOOTPRINT", "payload": {"session_id": "CS-SYN-20260613-EF2C9C5A7DBC", "vehicle_hash": "24fb58df451d1161bd750a718508d839c8241b45edc0531cd78c9b343846ddd4", "station_id": "ST-COMMERCIAL", "started_at": "2026-06-13T12:36:22.297151+00:00", "charge_kwh": 23.982, "grid_ci_g_per_kwh": 176.417, "green_energy_ratio": 0.6905, "region": "national", "metering_source": "platform", "factor_source": "modeled", "claimed_green_ratio": 0.0, "certified_green_ratio": 0.0, "green_certificate_id": null, "green_certificate_retired": false, "green_certificate_time_matched": false, "green_claim_eligible": false, "dispatch_reference": null, "baseline_source": "official:MEE-2023-electricity-co2:national", "baseline_ci_g_per_kwh": 530.6, "residual_mix_ci_g_per_kwh": 530.6, "factor_version": "MEE-2023-electricity-co2", "credit_policy_version": "ev-vpp-carbon-v2", "carbon_kg": 4.230832, "location_carbon_kg": 4.230832, "market_carbon_kg": 12.724849, "baseline_carbon_kg": 12.724849, "carbon_reduction_kg": 8.494017, "reduction_rate": 0.667514, "data_quality_factor": 0.75, "verified_green_kwh": 0.0, "carbon_points": 84.967161, "carbon_credit": 84.967161}, "prev_hash": "c6eab8b9c81d9ae34ea16ebefc7c46a6bbcbe4a33c278d146e190293688b1471", "block_hash": "6462d35afa2afc658ab0d899672a8579aae83773e9bccc5488ff05ac6378580a"}]</script>
+  <script id="initialSummary" type="application/json">{"record_count": 36, "total_charge_kwh": 1073.065, "total_carbon_kg": 357.06986, "total_location_carbon_kg": 357.06986, "total_market_carbon_kg": 569.368288, "total_baseline_carbon_kg": 569.368288, "total_carbon_reduction_kg": 212.298428, "total_carbon_points": 1949.138458, "total_carbon_credit": 1949.138458, "verified_green_ratio": 0.0, "avg_data_quality_factor": 0.75, "credit_policy_versions": ["ev-vpp-carbon-v2"], "first_attestation_id": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9", "last_block_hash": "6462d35afa2afc658ab0d899672a8579aae83773e9bccc5488ff05ac6378580a", "chain_verification": {"valid": true, "reason": "ledger chain is valid", "block_index": null, "block_hash": null}, "tamper_verification": {"valid": false, "reason": "block hash mismatch", "block_index": 1, "block_hash": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9"}}</script>
+  <script id="initialTamper" type="application/json">{"valid": false, "reason": "block hash mismatch", "block_index": 1, "block_hash": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9"}</script>
+  <script>
+    const pageConfig = readJson("pageConfig", { mode: "report" });
+    let currentRecords = normalizeRecords(readJson("initialRecords", []));
+    let currentSummary = readJson("initialSummary", {});
+    let currentTamper = readJson("initialTamper", {});
+    const charts = {};
+    const statusBox = document.querySelector("#status");
+    const form = document.querySelector("#attestForm");
+    const palette = {
+      blue: "#176b87",
+      teal: "#0b8a72",
+      amber: "#b66b1b",
+      red: "#b43d35",
+      gray: "#617784",
+      grid: "#d8e4e8"
+    };
+
+    function readJson(id, fallback) {
+      const node = document.getElementById(id);
+      if (!node) return fallback;
+      try { return JSON.parse(node.textContent || ""); } catch (_) { return fallback; }
+    }
+    function number(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    function format(value, digits = 3) { return number(value).toFixed(digits); }
+    function formatOptional(value, digits = 3) { return value === null || value === undefined ? "-" : format(value, digits); }
+    function percent(value) { return `${(number(value) * 100).toFixed(1)}%`; }
+    function shortHash(value, n = 10) {
+      if (!value) return "-";
+      const text = String(value);
+      return text.length > n * 2 ? `${text.slice(0, n)}...${text.slice(-n)}` : text;
+    }
+    function escapeHtml(value) {
+      return String(value ?? "-").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+
+    function normalizeRecords(records) {
+      return (records || []).filter(record => record.tx_type === "CARBON_FOOTPRINT").map((record, index) => {
+        const p = record.payload || {};
+        return {
+          index: number(record.index ?? index + 1),
+          session_id: p.session_id || `#${index + 1}`,
+          station_id: p.station_id || "-",
+          vehicle_hash: p.vehicle_hash || "-",
+          started_at: p.started_at || "-",
+          charge_kwh: number(p.charge_kwh),
+          grid_ci_g_per_kwh: number(p.grid_ci_g_per_kwh),
+          green_energy_ratio: number(p.green_energy_ratio),
+          carbon_kg: number(p.location_carbon_kg ?? p.carbon_kg),
+          location_carbon_kg: number(p.location_carbon_kg ?? p.carbon_kg),
+          market_carbon_kg: p.market_carbon_kg === null || p.market_carbon_kg === undefined ? null : number(p.market_carbon_kg),
+          baseline_carbon_kg: number(p.baseline_carbon_kg),
+          carbon_reduction_kg: number(p.carbon_reduction_kg),
+          reduction_rate: number(p.reduction_rate),
+          data_quality_factor: number(p.data_quality_factor ?? 1),
+          claimed_green_ratio: number(p.claimed_green_ratio ?? p.certified_green_ratio),
+          certified_green_ratio: number(p.certified_green_ratio),
+          green_certificate_id: p.green_certificate_id || "-",
+          green_claim_eligible: Boolean(p.green_claim_eligible),
+          baseline_source: p.baseline_source || "legacy baseline",
+          credit_policy_version: p.credit_policy_version || "legacy-v1",
+          carbon_points: number(p.carbon_points ?? p.carbon_credit),
+          carbon_credit: number(p.carbon_points ?? p.carbon_credit),
+          prev_hash: record.prev_hash || "-",
+          block_hash: record.block_hash || "-"
+        };
+      });
+    }
+
+    function buildTrendSeries(records) {
+      return {
+        labels: records.map(record => record.session_id),
+        charge: records.map(record => record.charge_kwh),
+        carbon: records.map(record => record.carbon_kg),
+        reduction: records.map(record => record.carbon_reduction_kg),
+        credit: records.map(record => record.carbon_points)
+      };
+    }
+
+    function buildStationSummary(records) {
+      const byStation = new Map();
+      records.forEach(record => {
+        const row = byStation.get(record.station_id) || { station: record.station_id, charge: 0, carbon: 0, credit: 0 };
+        row.charge += record.charge_kwh;
+        row.carbon += record.carbon_kg;
+        row.credit += record.carbon_points;
+        byStation.set(record.station_id, row);
+      });
+      return Array.from(byStation.values()).sort((a, b) => a.station.localeCompare(b.station));
+    }
+
+    function buildCarbonComposition(records) {
+      const totals = records.reduce((result, record) => {
+        result.actual += record.carbon_kg;
+        result.reduction += record.carbon_reduction_kg;
+        result.baseline += record.baseline_carbon_kg;
+        return result;
+      }, { actual: 0, reduction: 0, baseline: 0 });
+      if (!totals.baseline) totals.baseline = totals.actual + totals.reduction;
+      totals.reductionRate = totals.baseline > 0 ? totals.reduction / totals.baseline * 100 : 0;
+      return totals;
+    }
+
+    function buildStationEfficiency(records) {
+      const byStation = new Map();
+      records.forEach(record => {
+        const row = byStation.get(record.station_id) || { station: record.station_id, charge: 0, greenKwh: 0, carbon: 0 };
+        row.charge += record.charge_kwh;
+        row.greenKwh += record.charge_kwh * record.green_energy_ratio;
+        row.carbon += record.carbon_kg;
+        byStation.set(record.station_id, row);
+      });
+      return Array.from(byStation.values()).map(row => ({
+        station: row.station,
+        greenRatio: row.charge > 0 ? row.greenKwh / row.charge * 100 : 0,
+        carbonIntensity: row.charge > 0 ? row.carbon * 1000 / row.charge : 0
+      })).sort((a, b) => a.station.localeCompare(b.station));
+    }
+
+    function buildLedgerFlow(records, verification, tamper) {
+      const tamperedIndex = tamper && tamper.valid === false ? number(tamper.block_index) : null;
+      const recent = records.slice(-5);
+      const tamperedRecord = tamperedIndex === null ? null : records.find(record => record.index === tamperedIndex);
+      const focusedTamper = Boolean(tamperedRecord && !recent.includes(tamperedRecord));
+      const visible = focusedTamper ? [tamperedRecord, ...records.slice(-4)] : recent;
+      return {
+        hiddenCount: Math.max(0, records.length - visible.length),
+        focusedTamper,
+        nodes: visible.map(record => {
+          const position = records.indexOf(record);
+          const previous = position > 0 ? records[position - 1] : null;
+          return {
+            ...record,
+            connected: position === 0 || Boolean(previous && record.prev_hash === previous.block_hash),
+            tampered: tamperedIndex !== null && record.index === tamperedIndex,
+            chainValid: Boolean(verification && verification.valid)
+          };
+        })
+      };
+    }
+
+    function chartDefaults() {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        color: palette.gray,
+        font: { family: 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif' },
+        layout: { padding: { top: 4 } },
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { align: "end", labels: { boxWidth: 10, boxHeight: 10, color: palette.gray, padding: 18, usePointStyle: true } },
+          tooltip: { backgroundColor: "rgba(6,43,57,.94)", titleColor: "#ffffff", bodyColor: "#dcefeb", padding: 12, cornerRadius: 10 }
+        },
+        scales: {
+          x: { border: { display: false }, grid: { color: "rgba(216,228,232,.58)" }, ticks: { color: palette.gray } },
+          y: { beginAtZero: true, border: { display: false }, grid: { color: "rgba(216,228,232,.72)" }, ticks: { color: palette.gray } }
+        }
+      };
+    }
+
+    function renderCharts(records) {
+      const hasRecords = records.length > 0;
+      const chartReady = Boolean(window.Chart);
+      const chartBoxes = ["trendBox", "compositionBox", "stationBox", "efficiencyBox", "greenBox"];
+      chartBoxes.forEach(id => setEmpty(id, !hasRecords || !chartReady));
+      if (!window.Chart) {
+        chartBoxes.forEach(id => {
+          const box = document.getElementById(id);
+          const empty = box ? box.querySelector(".empty") : null;
+          if (empty) empty.textContent = "图表资源未加载，请确认本地 Chart.js 文件存在。";
+        });
+        return;
+      }
+      if (!hasRecords) {
+        destroyCharts();
+        return;
+      }
+      const trend = buildTrendSeries(records);
+      updateChart("trend", "trendChart", {
+        type: "bar",
+        data: {
+          labels: trend.labels,
+          datasets: [
+            { type: "bar", label: "充电 kWh", data: trend.charge, backgroundColor: "rgba(23,107,135,.22)", borderColor: palette.blue, borderWidth: 1, borderRadius: 5, borderSkipped: false, yAxisID: "y" },
+            { type: "line", label: "位置排放 kg", data: trend.carbon, borderColor: palette.red, backgroundColor: "rgba(180,35,24,.12)", tension: .28, pointRadius: 3, yAxisID: "y" },
+            { type: "line", label: "减排 kg", data: trend.reduction, borderColor: palette.teal, backgroundColor: "rgba(19,121,91,.12)", tension: .28, pointRadius: 3, yAxisID: "y" },
+            { type: "line", label: "碳效积分", data: trend.credit, borderColor: palette.amber, backgroundColor: "rgba(183,121,31,.12)", tension: .28, pointRadius: 3, yAxisID: "credit" }
+          ]
+        },
+        options: { ...chartDefaults(), scales: { x: { border: { display: false }, ticks: { color: palette.gray, autoSkip: true, maxTicksLimit: 12, maxRotation: 35, minRotation: 0 }, grid: { color: "rgba(216,228,232,.58)" } }, y: { beginAtZero: true, border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "kWh / kg", color: palette.gray }, grid: { color: "rgba(216,228,232,.72)" } }, credit: { beginAtZero: true, position: "right", border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "积分", color: palette.gray }, grid: { drawOnChartArea: false } } } }
+      });
+      const composition = buildCarbonComposition(records);
+      document.querySelector("#compositionRate").textContent = `${composition.reductionRate.toFixed(1)}%`;
+      document.querySelector("#compositionBaseline").textContent = `基准 ${format(composition.baseline, 1)} kg`;
+      updateChart("composition", "compositionChart", {
+        type: "doughnut",
+        data: {
+          labels: ["位置排放 kg", "已减排 kg"],
+          datasets: [{
+            data: [composition.actual, composition.reduction],
+            backgroundColor: ["rgba(180,35,24,.78)", "rgba(19,121,91,.78)"],
+            borderColor: [palette.red, palette.teal],
+            borderWidth: 1,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          color: palette.gray,
+          cutout: "68%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, color: palette.gray, padding: 18, usePointStyle: true } },
+            tooltip: { backgroundColor: "rgba(6,43,57,.94)", padding: 12, cornerRadius: 10, callbacks: { label: context => `${context.label}: ${format(context.raw)} kg` } }
+          }
+        }
+      });
+      const station = buildStationSummary(records);
+      updateChart("station", "stationChart", {
+        type: "bar",
+        data: {
+          labels: station.map(row => row.station),
+          datasets: [
+            { label: "充电 kWh", data: station.map(row => row.charge), backgroundColor: "rgba(23,107,135,.78)", borderRadius: 6, borderSkipped: false },
+            { label: "位置排放 kg", data: station.map(row => row.carbon), backgroundColor: "rgba(180,61,53,.72)", borderRadius: 6, borderSkipped: false },
+            { label: "碳效积分", data: station.map(row => row.credit), backgroundColor: "rgba(182,107,27,.72)", borderRadius: 6, borderSkipped: false }
+          ]
+        },
+        options: chartDefaults()
+      });
+      const efficiency = buildStationEfficiency(records);
+      updateChart("efficiency", "efficiencyChart", {
+        type: "bar",
+        data: {
+          labels: efficiency.map(row => row.station),
+          datasets: [
+            { type: "bar", label: "加权绿电比例 %", data: efficiency.map(row => row.greenRatio), backgroundColor: "rgba(11,138,114,.70)", borderColor: palette.teal, borderWidth: 1, borderRadius: 6, borderSkipped: false, yAxisID: "green" },
+            { type: "line", label: "实际碳强度 g/kWh", data: efficiency.map(row => row.carbonIntensity), borderColor: palette.red, backgroundColor: "rgba(180,35,24,.10)", pointBackgroundColor: palette.red, pointRadius: 4, tension: .2, yAxisID: "ci" }
+          ]
+        },
+        options: {
+          ...chartDefaults(),
+          scales: {
+            x: { border: { display: false }, ticks: { color: palette.gray }, grid: { color: "rgba(216,228,232,.58)" } },
+            green: { beginAtZero: true, max: 100, position: "left", border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "绿电比例 %", color: palette.gray }, grid: { color: "rgba(216,228,232,.72)" } },
+            ci: { beginAtZero: true, position: "right", border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "碳强度 g/kWh", color: palette.gray }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+      updateChart("green", "greenChart", {
+        type: "bubble",
+        data: {
+          datasets: [{
+            label: "会话",
+            data: records.map(record => ({ x: record.green_energy_ratio * 100, y: record.grid_ci_g_per_kwh, r: Math.max(4, Math.min(14, record.charge_kwh / 2)), session: record.session_id })),
+            backgroundColor: "rgba(19,121,91,.52)",
+            borderColor: palette.teal
+          }]
+        },
+        options: {
+          ...chartDefaults(),
+          interaction: { mode: "nearest", intersect: true },
+          scales: {
+            x: { min: 0, max: 100, border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "绿电比例 %", color: palette.gray }, grid: { color: "rgba(216,228,232,.58)" } },
+            y: { beginAtZero: true, border: { display: false }, ticks: { color: palette.gray }, title: { display: true, text: "电网碳强度 g/kWh", color: palette.gray }, grid: { color: "rgba(216,228,232,.72)" } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: context => `${context.raw.session}: 绿电 ${context.raw.x.toFixed(1)}%, CI ${context.raw.y.toFixed(1)}` } }
+          }
+        }
+      });
+    }
+
+    function renderLedgerFlow(records, verification, tamper) {
+      const container = document.querySelector("#ledgerFlow");
+      const flow = buildLedgerFlow(records, verification, tamper);
+      if (!flow.nodes.length) {
+        container.innerHTML = '<div class="ledger-empty">暂无区块记录，提交或重置样例后显示链路。</div>';
+        return;
+      }
+      const hidden = flow.hiddenCount ? `<div class="ledger-more">${flow.focusedTamper ? "已定位异常区块，并展示最近 4 个区块。" : `前序 ${flow.hiddenCount} 个区块已折叠，以下展示最近 5 个。`}</div>` : "";
+      container.innerHTML = hidden + flow.nodes.map(node => {
+        const stateClass = node.tampered ? "bad" : (!node.connected || !node.chainValid ? "broken" : "");
+        const stateText = node.tampered ? "篡改副本异常" : (node.connected ? "hash 连续" : "前序 hash 不匹配");
+        return `<article class="ledger-node ${stateClass}">
+          <div class="ledger-index">#${node.index}</div>
+          <div class="ledger-copy">
+            <strong>${escapeHtml(node.session_id)} · ${stateText}</strong>
+            <div class="hash-line"><span>前序</span><code>${escapeHtml(shortHash(node.prev_hash, 7))}</code></div>
+            <div class="hash-line"><span>当前</span><code>${escapeHtml(shortHash(node.block_hash, 7))}</code></div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function updateChart(key, canvasId, config) {
+      if (charts[key]) {
+        charts[key].data = config.data;
+        charts[key].options = config.options;
+        charts[key].update("none");
+        return;
+      }
+      charts[key] = new Chart(document.getElementById(canvasId), config);
+    }
+    function destroyCharts() {
+      Object.keys(charts).forEach(key => {
+        charts[key].destroy();
+        delete charts[key];
+      });
+    }
+    function setEmpty(id, enabled) {
+      const box = document.getElementById(id);
+      if (box) box.classList.toggle("empty-state", enabled);
+    }
+
+    function renderSummary(summary, records) {
+      const totals = summary || {};
+      document.querySelector("#recordCount").textContent = totals.record_count ?? records.length;
+      document.querySelector("#chargeTotal").textContent = format(totals.total_charge_kwh);
+      document.querySelector("#carbonTotal").textContent = format(totals.total_location_carbon_kg ?? totals.total_carbon_kg);
+      document.querySelector("#reductionTotal").textContent = format(totals.total_carbon_reduction_kg);
+      document.querySelector("#creditTotal").textContent = format(totals.total_carbon_points ?? totals.total_carbon_credit);
+      document.querySelector("#firstHash").textContent = shortHash(totals.first_attestation_id);
+      document.querySelector("#lastHash").textContent = shortHash(totals.last_block_hash);
+      document.querySelector("#marketTotal").textContent = totals.total_market_carbon_kg === null || totals.total_market_carbon_kg === undefined ? "无有效绿证口径" : `${format(totals.total_market_carbon_kg)} kg`;
+      document.querySelector("#qualityAverage").textContent = totals.avg_data_quality_factor === undefined ? "-" : percent(totals.avg_data_quality_factor);
+      const policyVersions = totals.credit_policy_versions || [];
+      document.querySelector("#policyVersions").textContent = policyVersions.length ? policyVersions.join(", ") : "-";
+      renderInsights(totals, records);
+      renderLedgerStatus(totals.chain_verification || {}, currentTamper);
+    }
+
+    function renderInsights(totals, records) {
+      const baseline = number(totals.total_baseline_carbon_kg) || records.reduce((sum, record) => sum + record.baseline_carbon_kg, 0);
+      const reduction = number(totals.total_carbon_reduction_kg);
+      const reductionRate = baseline > 0 ? reduction / baseline : 0;
+      const stationCount = new Set(records.map(record => record.station_id).filter(station => station && station !== "-")).size;
+      const verification = totals.chain_verification || {};
+      document.querySelector("#insightReduction").textContent = percent(reductionRate);
+      document.querySelector("#insightStations").textContent = `${stationCount} 个站点`;
+      document.querySelector("#insightQuality").textContent = totals.avg_data_quality_factor === undefined ? "-" : percent(totals.avg_data_quality_factor);
+      document.querySelector("#insightChain").textContent = verification.valid ? "完整可信" : "存在异常";
+      document.querySelector("#insightChain").className = verification.valid ? "insight-value ok" : "insight-value bad";
+    }
+
+    function renderLedgerStatus(verification, tamper) {
+      const chainBadge = document.querySelector("#chainBadge");
+      const tamperBadge = document.querySelector("#tamperBadge");
+      const verifyText = document.querySelector("#verifyText");
+      const tamperText = document.querySelector("#tamperText");
+      const chainOk = Boolean(verification && verification.valid);
+      chainBadge.textContent = chainOk ? "账本有效" : "账本异常";
+      chainBadge.className = chainOk ? "badge ok" : "badge bad";
+      verifyText.textContent = verification && verification.reason ? verification.reason : "-";
+      verifyText.className = chainOk ? "ok" : "bad";
+      if (tamper && Object.keys(tamper).length) {
+        const tamperDetected = tamper.valid === false;
+        tamperBadge.textContent = tamperDetected ? "篡改已识别" : "篡改未识别";
+        tamperBadge.className = tamperDetected ? "badge bad" : "badge ok";
+        tamperText.textContent = tamper.reason || "-";
+        tamperText.className = tamperDetected ? "bad" : "ok";
+      } else {
+        tamperBadge.textContent = "篡改检测待运行";
+        tamperBadge.className = "badge";
+        tamperText.textContent = "-";
+        tamperText.className = "";
+      }
+    }
+
+    function renderRecords(records) {
+      const search = (document.querySelector("#recordSearch").value || "").toLowerCase();
+      const station = document.querySelector("#stationFilter").value;
+      const filtered = records.filter(record => {
+        const haystack = `${record.session_id} ${record.station_id} ${record.vehicle_hash} ${record.green_certificate_id} ${record.credit_policy_version} ${record.block_hash}`.toLowerCase();
+        return (!station || record.station_id === station) && (!search || haystack.includes(search));
+      });
+      document.querySelector("#recordsBody").innerHTML = filtered.map(record => `
+        <tr>
+          <td>${escapeHtml(record.session_id)}</td>
+          <td>${escapeHtml(record.station_id)}</td>
+          <td><code>${escapeHtml(shortHash(record.vehicle_hash, 8))}</code></td>
+          <td class="num">${format(record.charge_kwh)}</td>
+          <td class="num">${format(record.grid_ci_g_per_kwh, 1)}</td>
+          <td class="num">${percent(record.green_energy_ratio)}</td>
+          <td class="num">${format(record.location_carbon_kg)}</td>
+          <td class="num">${formatOptional(record.market_carbon_kg)}</td>
+          <td class="num">${format(record.carbon_reduction_kg)}</td>
+          <td class="num">${percent(record.data_quality_factor)}</td>
+          <td class="num">${format(record.carbon_points)}</td>
+          <td><code>${escapeHtml(record.credit_policy_version)}</code></td>
+          <td><code>${escapeHtml(shortHash(record.block_hash))}</code></td>
+        </tr>
+      `).join("");
+      document.querySelector("#recordsWrap").classList.toggle("empty", filtered.length === 0);
+    }
+
+    function populateStationFilter(records) {
+      const select = document.querySelector("#stationFilter");
+      const current = select.value;
+      const stations = Array.from(new Set(records.map(record => record.station_id))).sort();
+      select.innerHTML = `<option value="">全部站点</option>` + stations.map(station => `<option value="${escapeHtml(station)}">${escapeHtml(station)}</option>`).join("");
+      if (stations.includes(current)) select.value = current;
+    }
+
+    function renderAll() {
+      populateStationFilter(currentRecords);
+      renderSummary(currentSummary, currentRecords);
+      renderCharts(currentRecords);
+      renderLedgerFlow(currentRecords, currentSummary.chain_verification || {}, currentTamper);
+      renderRecords(currentRecords);
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || response.statusText);
+      return data;
+    }
+
+    async function refresh() {
+      const [records, summary, verification] = await Promise.all([api("/api/records"), api("/api/summary"), api("/api/verify")]);
+      currentRecords = normalizeRecords(records);
+      currentSummary = { ...summary, chain_verification: verification };
+      renderAll();
+    }
+
+    document.querySelector("#recordSearch").addEventListener("input", () => renderRecords(currentRecords));
+    document.querySelector("#stationFilter").addEventListener("change", () => renderRecords(currentRecords));
+
+    if (form) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+        try {
+          const result = await api("/api/attest", { method: "POST", body: JSON.stringify(data) });
+          statusBox.textContent = `已提交区块：${result.attestation.block_hash}`;
+          currentTamper = {};
+          await refresh();
+        } catch (error) { statusBox.textContent = `Error: ${error.message}`; }
+      });
+      document.querySelector("#initDemo").addEventListener("click", async () => {
+        await api("/api/init-demo", { method: "POST", body: JSON.stringify({ reset: true, count: 36, seed: 42 }) });
+        statusBox.textContent = "样例数据已重置。";
+        currentTamper = {};
+        await refresh();
+      });
+      document.querySelector("#tamperDemo").addEventListener("click", async () => {
+        currentTamper = await api("/api/tamper-demo", { method: "POST", body: "{}" });
+        statusBox.textContent = `篡改副本检测：${currentTamper.reason}`;
+        renderLedgerStatus(currentSummary.chain_verification || {}, currentTamper);
+        renderLedgerFlow(currentRecords, currentSummary.chain_verification || {}, currentTamper);
+      });
+    }
+
+    if (pageConfig.mode === "live") {
+      refresh().catch(error => { statusBox.textContent = `Error: ${error.message}`; renderAll(); });
+    } else {
+      renderAll();
+    }
+  </script>
 </body>
 </html>

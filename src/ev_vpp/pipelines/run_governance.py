@@ -61,8 +61,13 @@ def main() -> None:
     ledger_path = LEDGER_DIR / "governance_ledger.jsonl"
     if ledger_path.exists():
         ledger_path.unlink()
-    contract = GovernanceContract(capacity_threshold=100.0, quality_threshold=0.8)
     carbon_service = CarbonAccountingService()
+    contract = GovernanceContract(
+        capacity_threshold=100.0,
+        quality_threshold=0.8,
+        contribution_priority_weight=carbon_service.policy.priority_contribution_weight,
+        carbon_priority_weight=carbon_service.policy.priority_carbon_weight,
+    )
     bridge = DownstreamBridge()
 
     quality_scores = load_quality_scores()
@@ -115,28 +120,10 @@ def main() -> None:
             model_version=task.model_version,
         )
 
-    capacities = {}
-    settlement_payload = {}
-    for vpp_id, csv_file in SITE_CONFIGS.items():
-        settlement = contract.calculate_contribution_and_settle(
-            vpp_id=vpp_id,
-            record_count=count_records(str(csv_file)),
-            extreme_scene_count=count_extreme_scene(str(csv_file)),
-            task_id=task.task_id,
-        )
-        settlement_payload[vpp_id] = asdict(settlement)
-        contract.attest_record(
-            record_type="settlement",
-            subject_id=vpp_id,
-            payload=settlement_payload[vpp_id],
-            source="governance_contract",
-            permission_scope="收益分配与调度优先权结算",
-        )
-        capacities[vpp_id] = vpp_clients[vpp_id].get_realtime_capacity(current_time_s=current_time_s)
-
-    priority_mask = contract.emit_priority_mask(list(SITE_CONFIGS.keys()))
-    bridge.sync_constraints(priority_mask)
-
+    capacities = {
+        vpp_id: vpp_clients[vpp_id].get_realtime_capacity(current_time_s=current_time_s)
+        for vpp_id in SITE_CONFIGS
+    }
     carbon_records = carbon_service.make_records_from_capacity(
         capacities_kw=capacities,
         grid_green_ratio=0.55,
@@ -145,19 +132,42 @@ def main() -> None:
     )
     carbon_summary = carbon_service.summarize(carbon_records)
     for vpp_id, summary in carbon_summary.items():
-        credit = carbon_service.carbon_credit(
-            baseline_kg=summary.total_energy_kwh * carbon_service.default_grid_intensity / 1000.0,
-            actual_kg=summary.total_emission_kg,
-        )
         contract.attest_record(
             record_type="carbon_accounting",
             subject_id=vpp_id,
             payload=asdict(summary),
             source="carbon_accounting",
-            permission_scope="碳足迹核算与碳积分发放",
+            permission_scope="碳足迹核算与碳效积分发放",
             model_version=task.model_version,
-            carbon_credit=credit,
+            carbon_credit=summary.total_carbon_points,
+            carbon_points=summary.total_carbon_points,
+            credit_policy_version=summary.credit_policy_version,
         )
+
+    for vpp_id, csv_file in SITE_CONFIGS.items():
+        contract.calculate_contribution_and_settle(
+            vpp_id=vpp_id,
+            record_count=count_records(str(csv_file)),
+            extreme_scene_count=count_extreme_scene(str(csv_file)),
+            task_id=task.task_id,
+            carbon_priority_score=carbon_summary[vpp_id].carbon_priority_score,
+        )
+
+    settlement_payload = {
+        vpp_id: asdict(contract.settlement_results[vpp_id])
+        for vpp_id in SITE_CONFIGS
+    }
+    for vpp_id, payload in settlement_payload.items():
+        contract.attest_record(
+            record_type="settlement",
+            subject_id=vpp_id,
+            payload=payload,
+            source="governance_contract",
+            permission_scope="收益分配与调度优先权结算",
+        )
+
+    priority_mask = contract.emit_priority_mask(list(SITE_CONFIGS.keys()))
+    bridge.sync_constraints(priority_mask)
 
     output = {
         "Priority_Mask": priority_mask,

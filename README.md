@@ -24,7 +24,7 @@ src/ev_vpp/
   data_pipeline/         # raw -> episode -> KG
   learning/              # 表格基线、集中式 KG、联邦 KG
   governance/            # 合约、贡献评分、结算、链式账本、存证
-  carbon/                # 碳核算与碳积分
+  carbon/                # 双轨碳核算与内部碳效积分
   dispatch/              # Priority_Mask 与碳敏感规则调度
   pipelines/             # 端到端入口
 outputs/

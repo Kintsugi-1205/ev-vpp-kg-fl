@@ -2,7 +2,7 @@ global:
   eta: 0.95
   flex_threshold_h: 0.25
   t_safety_h: 0.25
-  default_grid_intensity_g_per_kwh: 650.0
+  default_grid_intensity_g_per_kwh: 530.6
   v2g_min_soc_percent: 30
 
 scenarios:

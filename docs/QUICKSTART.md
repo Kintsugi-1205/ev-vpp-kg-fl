@@ -53,6 +53,7 @@ python run.py build-data
 ```text
 data/episode/episode_all.csv
 data/episode/episode_<scenario>.csv
+outputs/models/charging_session_generator.json
 data/kg/nodes.csv
 data/kg/edges.csv
 data/kg/triples.csv
@@ -156,7 +157,13 @@ python run.py demo
 
 ## 9. 碳足迹存证 Demo
 
-初始化样例充电会话、碳足迹存证账本和 HTML 报告：
+样例会话由持久化的场景高斯 Copula 模型合成，模型只保存分布参数，不保存或抽取训练数据行。`build-data` 会自动训练该模型；已有 episode 数据时也可以单独重新训练：
+
+```bash
+python run.py carbon train-generator
+```
+
+初始化 36 条合成充电会话、碳足迹存证账本和 HTML 报告：
 
 ```bash
 python run.py carbon init-demo
@@ -167,6 +174,8 @@ python run.py carbon init-demo
 ```bash
 python run.py carbon add --vehicle EV001 --station ST-1 --charge-kwh 18.5 --green-ratio 0.72 --grid-ci 315
 ```
+
+使用官方区域因子、可信计量或已核销绿证时，可增加 `--region`、`--metering-source`、`--factor-source`、`--certified-green-ratio`、`--green-certificate-id`、`--green-certificate-retired` 和 `--green-certificate-time-matched`。碳效积分公式见：[碳效积分 v2 核算规则](carbon_credit_policy_v2.md)。
 
 查看账本记录：
 
@@ -209,10 +218,13 @@ http://127.0.0.1:8000
 ```text
 outputs/ledgers/carbon_attestation_ledger.jsonl
 outputs/ledgers/tampered_carbon_attestation_ledger.jsonl
+outputs/models/charging_session_generator.json
 outputs/reports/sample_charging_data.json
 outputs/reports/carbon_attestation_summary.json
 outputs/reports/carbon_attestation_report.html
 ```
+
+HTML 页面介绍和使用说明见：[碳存证 HTML 页面介绍与使用指南](carbon_attestation_html_guide.md)。
 
 ## 10. 测试
 
