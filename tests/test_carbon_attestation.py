@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from ev_vpp.carbon.sessions import create_session_from_input, hash_subject
@@ -116,6 +118,22 @@ def test_carbon_attestation_service_outputs(tmp_path, monkeypatch):
 
     tamper_result = service.tamper_demo()
     assert tamper_result["valid"] is False
+    assert tamper_result["trace"]["payload_field"] == "carbon_kg"
+    assert tamper_result["trace"]["after_value"] == pytest.approx(
+        tamper_result["trace"]["before_value"] + 1.0
+    )
+    assert tamper_result["trace"]["stored_hash_matches"] is False
+    assert tamper_result["trace"]["official_verification"]["valid"] is True
+    assert tamper_result["trace"]["tampered_verification"]["valid"] is False
+
+    record_count = service.build_summary(service.records_payload(), service.verify_payload())["record_count"]
+    random_result = service.add_random_attestation(seed=20260710)
+    assert random_result["session"]["session_id"].startswith("CS-SYN-")
+    assert random_result["generation"]["source"] == "charging_session_generator"
+    assert random_result["verification"]["valid"] is True
+    assert service.build_summary(service.records_payload(), service.verify_payload())["record_count"] == record_count + 1
+    offchain = json.loads((tmp_path / "reports" / "sample_charging_data.json").read_text(encoding="utf-8"))
+    assert offchain[-1]["session_id"] == random_result["session"]["session_id"]
 
 
 def test_ledger_detailed_verification_and_tamper_copy(tmp_path):
@@ -126,6 +144,30 @@ def test_ledger_detailed_verification_and_tamper_copy(tmp_path):
     result = ledger.create_tampered_copy(tmp_path / "tampered.jsonl")
     assert result.valid is False
     assert result.reason == "block hash mismatch"
+
+
+def test_tamper_trace_preserves_official_ledger_and_rejects_empty_carbon_ledger(tmp_path):
+    ledger_path = tmp_path / "ledger.jsonl"
+    ledger = BlockchainLedger(str(ledger_path))
+    original = ledger_path.read_text(encoding="utf-8")
+
+    with pytest.raises(ValueError, match="no carbon attestation records"):
+        ledger.create_tampered_copy_trace(tmp_path / "empty-tampered.jsonl")
+
+    ledger.append_transaction(
+        "CARBON_FOOTPRINT",
+        {"session_id": "CS-TRACE", "carbon_kg": 2.5},
+    )
+    original = ledger_path.read_text(encoding="utf-8")
+    result = ledger.create_tampered_copy_trace(tmp_path / "tampered.jsonl")
+
+    assert ledger_path.read_text(encoding="utf-8") == original
+    assert result["valid"] is False
+    assert result["block_index"] == 1
+    assert result["trace"]["session_id"] == "CS-TRACE"
+    assert result["trace"]["before_value"] == 2.5
+    assert result["trace"]["after_value"] == 3.5
+    assert result["trace"]["stored_hash"] != result["trace"]["recomputed_hash"]
 
 
 def test_empty_report_contains_visual_empty_states(tmp_path):
@@ -165,6 +207,13 @@ def test_live_page_contains_desktop_navigation_and_accessible_form():
     assert '<label for="vehicle_id">车辆 ID</label>' in html
     assert 'aria-live="polite"' in html
     assert 'count: 36, seed: 42' in html
+    assert 'id="randomAttestation"' in html
+    assert 'api("/api/random-attestation"' in html
+    assert 'id="tamperTimeline"' in html
+    assert 'data-tamper-stage="copy"' in html
+    assert 'data-tamper-stage="isolate"' in html
+    assert 'id="tamperRecomputedHash"' in html
+    assert "waitForPlayback(650)" in html
     assert 'maxTicksLimit: 12' in html
     assert html.index('id="trust"') < html.index('id="input"') < html.index('id="records"')
 

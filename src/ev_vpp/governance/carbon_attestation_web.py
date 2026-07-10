@@ -76,8 +76,17 @@ class AttestationHandler(BaseHTTPRequestHandler):
             payload = self._read_json(default={})
             self._send_json(service.init_demo(seed=int(payload.get("seed", 42)), count=int(payload.get("count", 36)), reset=bool(payload.get("reset", True))))
             return
+        if parsed.path == "/api/random-attestation":
+            try:
+                self._send_json(service.add_random_attestation(), status=201)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
         if parsed.path == "/api/tamper-demo":
-            self._send_json(service.tamper_demo())
+            try:
+                self._send_json(service.tamper_demo())
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
         self.send_error(404, "Not found")
 

@@ -16,7 +16,7 @@ from ev_vpp.carbon.session_generator import (
     train_session_generator,
     validate_session_generator,
 )
-from ev_vpp.carbon.sessions import generate_sample_sessions
+from ev_vpp.carbon.sessions import generate_random_session, generate_sample_sessions
 from ev_vpp.paths import EPISODE_DIR
 
 
@@ -108,6 +108,24 @@ def test_generation_is_reproducible_but_changes_with_seed(trained_model_path):
     assert first == repeated
     assert first != changed
     assert len({session.session_id for session in first}) == len(first)
+
+
+def test_single_generation_samples_scenarios_without_batch_bias(trained_model_path):
+    sessions = [
+        generate_random_session(seed=seed, model_path=trained_model_path)
+        for seed in range(32)
+    ]
+
+    assert {session.station_id for session in sessions} == {
+        "ST-COMMERCIAL",
+        "ST-HIGHWAY",
+        "ST-OFFICE",
+        "ST-RESIDENTIAL",
+    }
+    assert len({session.session_id for session in sessions}) == len(sessions)
+    assert all(session.charge_kwh > 0 for session in sessions)
+    assert all(0.08 <= session.green_energy_ratio <= 0.75 for session in sessions)
+    assert all(session.grid_ci_g_per_kwh <= 530.6 for session in sessions)
 
 
 def test_model_validation_and_sampling_errors(trained_model_path, tmp_path):

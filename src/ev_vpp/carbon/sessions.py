@@ -18,6 +18,7 @@ from ev_vpp.carbon.credits import (
 from ev_vpp.carbon.session_generator import (
     DEFAULT_MODEL_PATH,
     load_session_generator,
+    sample_single_session_feature,
     sample_session_features,
 )
 
@@ -170,6 +171,26 @@ def generate_sample_sessions(
 
     model = load_session_generator(model_path)
     features = sample_session_features(model, count=count, seed=seed)
+    return _build_generated_sessions(features, seed=seed)
+
+
+def generate_random_session(
+    *,
+    seed: int,
+    model_path: str | Path = DEFAULT_MODEL_PATH,
+) -> ChargingSession:
+    """Generate one session while sampling the scenario probability directly."""
+
+    model = load_session_generator(model_path)
+    feature = sample_single_session_feature(model, seed=seed)
+    return _build_generated_sessions([feature], seed=seed)[0]
+
+
+def _build_generated_sessions(
+    features: list[dict[str, Any]],
+    *,
+    seed: int,
+) -> list[ChargingSession]:
     rng = random.Random(seed ^ 0xE7C0A11)
     start = datetime(2026, 6, 1, tzinfo=timezone.utc)
     policy = load_carbon_credit_policy()

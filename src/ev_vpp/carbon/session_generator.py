@@ -300,6 +300,52 @@ def sample_session_features(
     return best_rows
 
 
+def sample_single_session_feature(
+    model: dict[str, Any],
+    *,
+    seed: int,
+) -> dict[str, Any]:
+    """Sample one scenario-conditioned session without batch allocation bias."""
+
+    validate_session_generator(model)
+    scenario_names = sorted(model["scenarios"])
+    probabilities = np.asarray(
+        [float(model["scenarios"][name]["probability"]) for name in scenario_names],
+        dtype=float,
+    )
+    quantile_probs = np.asarray(model["quantile_probabilities"], dtype=float)
+    rng = np.random.default_rng(seed)
+    scenario_name = str(rng.choice(scenario_names, p=probabilities))
+    scenario = model["scenarios"][scenario_name]
+    correlation = np.asarray(scenario["latent_correlation"], dtype=float)
+    latent = rng.multivariate_normal([0.0, 0.0], correlation)
+    uniforms = _normal_cdf(np.asarray(latent, dtype=float))
+    days = scenario["day_distribution"]
+    return {
+        "scenario": scenario_name,
+        "charge_kwh": float(
+            np.interp(
+                uniforms[0],
+                quantile_probs,
+                np.asarray(scenario["marginals"]["Energy_Actual_kWh"], dtype=float),
+            )
+        ),
+        "start_hour": float(
+            np.interp(
+                uniforms[1],
+                quantile_probs,
+                np.asarray(scenario["marginals"]["Start_Hour"], dtype=float),
+            )
+        ),
+        "day_id": int(
+            rng.choice(
+                np.asarray(days["values"], dtype=int),
+                p=np.asarray(days["probabilities"], dtype=float),
+            )
+        ),
+    }
+
+
 def _distribution_statistics(frame: pd.DataFrame) -> dict[str, Any]:
     statistics: dict[str, Any] = {}
     for feature in FEATURE_NAMES:

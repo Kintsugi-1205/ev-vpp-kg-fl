@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import json
+import secrets
 from dataclasses import asdict
 from html import escape
 from pathlib import Path
 from typing import Any
 
-from ev_vpp.carbon.sessions import ChargingSession, create_session_from_input, generate_sample_sessions
+from ev_vpp.carbon.sessions import (
+    ChargingSession,
+    create_session_from_input,
+    generate_random_session,
+    generate_sample_sessions,
+)
 from ev_vpp.carbon.session_generator import (
     DEFAULT_EPISODE_PATH,
     DEFAULT_MODEL_PATH,
@@ -111,7 +117,6 @@ def add_attestation(
     dispatch_reference: str | None = None,
     counterfactual_ci_g_per_kwh: float | None = None,
 ) -> dict[str, Any]:
-    paths = artifact_paths()
     session = create_session_from_input(
         vehicle_id=vehicle_id,
         station_id=station_id,
@@ -131,6 +136,23 @@ def add_attestation(
         dispatch_reference=dispatch_reference,
         counterfactual_ci_g_per_kwh=counterfactual_ci_g_per_kwh,
     )
+    return _persist_attestation(session)
+
+
+def add_random_attestation(*, seed: int | None = None) -> dict[str, Any]:
+    """Generate one model-backed charging session and immediately attest it."""
+
+    actual_seed = int(seed if seed is not None else secrets.randbits(63))
+    session = generate_random_session(seed=actual_seed)
+    result = _persist_attestation(session)
+    result["generation"] = {"seed": actual_seed, "source": "charging_session_generator"}
+    return result
+
+
+def _persist_attestation(session: ChargingSession) -> dict[str, Any]:
+    """Persist an already constructed session without transforming its subject hash."""
+
+    paths = artifact_paths()
     existing_records = records_payload()
     _validate_unique_attestation(existing_records, session)
     offchain = read_json(paths["offchain"], [])
@@ -156,8 +178,7 @@ def verify_payload() -> dict[str, Any]:
 
 def tamper_demo() -> dict[str, Any]:
     paths = artifact_paths()
-    result = BlockchainLedger(str(paths["ledger"])).create_tampered_copy(paths["tampered"])
-    return result.to_dict()
+    return BlockchainLedger(str(paths["ledger"])).create_tampered_copy_trace(paths["tampered"])
 
 
 def build_summary(records: list[dict[str, Any]], verification: LedgerVerificationResult | dict[str, Any]) -> dict[str, Any]:
@@ -210,8 +231,10 @@ def export_report(create_tampered_copy: bool = True) -> dict[str, Any]:
     records = ledger.records()
     verification = ledger.verify_chain_result()
     summary = build_summary(records, verification)
-    if create_tampered_copy and Path(paths["ledger"]).exists():
-        summary["tamper_verification"] = ledger.create_tampered_copy(paths["tampered"]).to_dict()
+    if create_tampered_copy and any(
+        record.get("tx_type") == "CARBON_FOOTPRINT" for record in records
+    ):
+        summary["tamper_verification"] = ledger.create_tampered_copy_trace(paths["tampered"])
     write_json(paths["summary"], summary)
     write_html_report(paths["html"], summary, records)
     return {

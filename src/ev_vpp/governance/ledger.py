@@ -163,6 +163,68 @@ class BlockchainLedger:
         target.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return BlockchainLedger(str(target)).verify_chain_result()
 
+    def create_tampered_copy_trace(
+        self,
+        tampered_path: str | Path,
+        *,
+        payload_field: str = "carbon_kg",
+        target_tx_type: str = "CARBON_FOOTPRINT",
+    ) -> Dict[str, Any]:
+        """Create a tampered copy and return the evidence used to detect it."""
+
+        source_verification = self.verify_chain_result()
+        target_position = next(
+            (position for position, block in enumerate(self.blocks) if block.tx_type == target_tx_type),
+            None,
+        )
+        if target_position is None:
+            raise ValueError("no carbon attestation records available for tamper detection")
+
+        source = Path(self.ledger_path)
+        target = Path(tampered_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(source, target)
+        lines = target.read_text(encoding="utf-8").splitlines()
+        data = json.loads(lines[target_position])
+        payload = data.setdefault("payload", {})
+        before_value = payload.get(payload_field)
+        if not isinstance(before_value, (int, float)):
+            raise ValueError(f"tamper field is not numeric: {payload_field}")
+        after_value = round(float(before_value) + 1.0, 6)
+        payload[payload_field] = after_value
+        lines[target_position] = json.dumps(data, ensure_ascii=False)
+        target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        tampered_ledger = BlockchainLedger(str(target))
+        tampered_verification = tampered_ledger.verify_chain_result()
+        tampered_block = tampered_ledger.blocks[target_position]
+        recomputed_hash = self.calculate_hash(
+            tampered_block.index,
+            tampered_block.timestamp,
+            tampered_block.tx_type,
+            tampered_block.payload,
+            tampered_block.prev_hash,
+        )
+        official_verification = self.verify_chain_result()
+        result = tampered_verification.to_dict()
+        result["trace"] = {
+            "source_ledger": source.name,
+            "tampered_copy": target.name,
+            "payload_field": payload_field,
+            "before_value": before_value,
+            "after_value": after_value,
+            "block_index": tampered_block.index,
+            "session_id": tampered_block.payload.get("session_id"),
+            "prev_hash": tampered_block.prev_hash,
+            "stored_hash": tampered_block.block_hash,
+            "recomputed_hash": recomputed_hash,
+            "stored_hash_matches": tampered_block.block_hash == recomputed_hash,
+            "source_verification_before": source_verification.to_dict(),
+            "official_verification": official_verification.to_dict(),
+            "tampered_verification": tampered_verification.to_dict(),
+        }
+        return result
+
     def query(self, tx_type: Optional[str] = None, actor_id: Optional[str] = None) -> List[Dict[str, Any]]:
         """按交易类型或参与方查询账本记录。"""
         results: List[LedgerBlock] = self.blocks

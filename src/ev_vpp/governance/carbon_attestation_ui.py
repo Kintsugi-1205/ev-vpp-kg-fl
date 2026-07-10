@@ -112,6 +112,7 @@ def _live_controls() -> str:
         </details>
         <div class="actions">
           <button type="submit">提交存证</button>
+          <button type="button" class="generate" id="randomAttestation">随机生成并存证</button>
           <button type="button" class="secondary" id="initDemo">重置样例</button>
           <button type="button" class="warn" id="tamperDemo">篡改检测</button>
         </div>
@@ -370,6 +371,49 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     .chart-box.empty-state .empty { display: grid; }
     .trust-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(460px, 5fr); gap: 18px; align-items: stretch; }
     .trust-grid .panel { min-height: 430px; }
+    .tamper-process-panel { grid-column: 1 / -1; min-height: 0 !important; }
+    .tamper-process-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+    .tamper-run-state { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); color: var(--muted); font-size: 12px; font-weight: 800; }
+    .tamper-run-state.active { border-color: #e7c899; background: #fff7e9; color: var(--amber); }
+    .tamper-run-state.done { border-color: #efbbb6; background: #fff0ef; color: var(--red); }
+    .tamper-timeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+    .tamper-stage {
+      position: relative;
+      min-height: 126px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-soft);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .tamper-stage:not(:last-child)::after { position: absolute; top: 31px; right: -11px; z-index: 2; width: 11px; height: 2px; background: var(--line-strong); content: ""; }
+    .tamper-stage-number { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 12px; border-radius: 50%; background: #e5eef1; color: var(--muted); font-size: 12px; font-weight: 900; }
+    .tamper-stage strong { display: block; margin-bottom: 6px; font-size: 14px; }
+    .tamper-stage p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .tamper-stage.active { transform: translateY(-3px); border-color: #d6ad6d; background: #fff9ee; box-shadow: 0 10px 22px rgba(182, 107, 27, .13); }
+    .tamper-stage.active .tamper-stage-number { background: #f3d7aa; color: #8b5216; }
+    .tamper-stage.pass { border-color: #acdacc; background: #effaf6; }
+    .tamper-stage.pass .tamper-stage-number { background: #cceee3; color: var(--teal-dark); }
+    .tamper-stage.fail { border-color: #efbbb6; background: #fff1f0; }
+    .tamper-stage.fail .tamper-stage-number { background: #f7d1ce; color: var(--red); }
+    .tamper-evidence { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+    .evidence-card { min-height: 128px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .evidence-card .label { margin-bottom: 10px; }
+    .evidence-change { display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; }
+    .evidence-value { padding: 9px 10px; border-radius: 9px; background: var(--panel-soft); font-variant-numeric: tabular-nums; }
+    .evidence-value.after { background: #fff0ef; color: var(--red); font-weight: 800; }
+    .evidence-arrow { color: var(--muted); font-weight: 900; }
+    .evidence-hash { display: grid; gap: 7px; }
+    .evidence-hash div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; color: var(--muted); font-size: 12px; }
+    .evidence-hash code { padding: 6px 8px; border-radius: 7px; background: var(--panel-soft); }
+    .evidence-hash .mismatch code { background: #fff0ef; color: var(--red); }
+    .ledger-verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ledger-verdict { padding: 10px; border-radius: 9px; background: var(--panel-soft); color: var(--muted); font-size: 12px; }
+    .ledger-verdict strong { display: block; margin-top: 4px; color: var(--text); }
+    .ledger-verdict.ok { background: #effaf6; }
+    .ledger-verdict.ok strong { color: var(--teal-dark); }
+    .ledger-verdict.bad { background: #fff0ef; }
+    .ledger-verdict.bad strong { color: var(--red); }
     .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .status-card {
       min-height: 94px;
@@ -418,6 +462,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     .ledger-node.bad .ledger-index { border-color: #f0beba; background: #fceceb; color: var(--red); }
     .ledger-node.broken .ledger-index { border-color: #ead3ad; background: #fff5e6; color: var(--amber); }
+    .ledger-node.latest { margin: 0 -10px; padding-right: 10px; padding-left: 10px; border-radius: 11px; background: #eef9f6; box-shadow: inset 3px 0 0 var(--teal); }
     .ledger-copy { min-width: 0; }
     .ledger-copy strong { display: block; margin-bottom: 5px; font-size: 13px; }
     .hash-line { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
@@ -457,6 +502,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     button:hover { filter: brightness(.96); }
     button:focus-visible { outline: 3px solid rgba(11, 138, 114, .24); outline-offset: 2px; }
+    button:disabled { cursor: wait; filter: grayscale(.25); opacity: .62; }
+    button.generate { background: linear-gradient(135deg, #176b87, #1686a5); box-shadow: 0 7px 16px rgba(23, 107, 135, .18); }
     button.secondary { background: #31596a; box-shadow: none; }
     button.warn { background: #a84a42; box-shadow: none; }
     .toolbar { display: grid; grid-template-columns: minmax(360px, 1fr) 230px; gap: 12px; margin-bottom: 16px; }
@@ -465,6 +512,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     th { background: #eaf3f5; color: #506a76; font-size: 12px; font-weight: 800; white-space: nowrap; }
     tbody tr:nth-child(even) { background: #f9fcfc; }
     tbody tr:hover { background: #edf8f5; }
+    tbody tr.latest-record { background: #eaf8f3; box-shadow: inset 3px 0 0 var(--teal); }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     code { color: #17617a; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11px; word-break: break-all; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
@@ -603,6 +651,45 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div class="ledger-flow" id="ledgerFlow" role="img" aria-label="最近五个碳存证区块的哈希连接状态"></div>
       </section>
+      <section class="panel tamper-process-panel" aria-labelledby="tamperProcessTitle">
+        <div class="tamper-process-head">
+          <div>
+            <p class="eyebrow">Tamper Detection Replay</p>
+            <h2 id="tamperProcessTitle">篡改监测全过程</h2>
+            <p class="section-note">正式账本保持只读；检测在隔离副本中完成，并逐步回放审计证据。</p>
+          </div>
+          <span class="tamper-run-state" id="tamperRunState" role="status" aria-live="polite">等待检测</span>
+        </div>
+        <div class="tamper-timeline" id="tamperTimeline" aria-label="篡改监测五阶段流程">
+          <article class="tamper-stage" data-tamper-stage="copy"><span class="tamper-stage-number">01</span><strong>创建副本</strong><p>复制正式账本，建立隔离检测对象。</p></article>
+          <article class="tamper-stage" data-tamper-stage="mutate"><span class="tamper-stage-number">02</span><strong>修改载荷</strong><p>改变目标区块中的碳排放字段。</p></article>
+          <article class="tamper-stage" data-tamper-stage="rehash"><span class="tamper-stage-number">03</span><strong>重算哈希</strong><p>按规范化载荷重新计算 SHA-256。</p></article>
+          <article class="tamper-stage" data-tamper-stage="locate"><span class="tamper-stage-number">04</span><strong>定位异常</strong><p>比对存储哈希并锁定异常区块。</p></article>
+          <article class="tamper-stage" data-tamper-stage="isolate"><span class="tamper-stage-number">05</span><strong>告警隔离</strong><p>确认正式链有效并隔离篡改副本。</p></article>
+        </div>
+        <div class="tamper-evidence" id="tamperEvidence">
+          <article class="evidence-card">
+            <div class="label">载荷字段前后对比</div>
+            <div class="evidence-change"><div class="evidence-value" id="tamperBefore">-</div><span class="evidence-arrow">→</span><div class="evidence-value after" id="tamperAfter">-</div></div>
+            <p class="section-note" id="tamperTarget">尚未选择检测区块</p>
+          </article>
+          <article class="evidence-card">
+            <div class="label">哈希证据</div>
+            <div class="evidence-hash">
+              <div><span>前序 hash</span><code id="tamperPrevHash">-</code></div>
+              <div><span>存储 hash</span><code id="tamperStoredHash">-</code></div>
+              <div class="mismatch"><span>重算 hash</span><code id="tamperRecomputedHash">-</code></div>
+            </div>
+          </article>
+          <article class="evidence-card">
+            <div class="label">隔离验证结论</div>
+            <div class="ledger-verdicts">
+              <div class="ledger-verdict" id="officialVerdict">正式账本<strong>等待验证</strong></div>
+              <div class="ledger-verdict" id="copyVerdict">篡改副本<strong>等待检测</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
     </section>
 
 __LIVE_CONTROLS__
@@ -644,6 +731,8 @@ __LIVE_CONTROLS__
     let currentRecords = normalizeRecords(readJson("initialRecords", []));
     let currentSummary = readJson("initialSummary", {});
     let currentTamper = readJson("initialTamper", {});
+    let latestGeneratedBlockHash = "";
+    let tamperPlaybackToken = 0;
     const charts = {};
     const statusBox = document.querySelector("#status");
     const form = document.querySelector("#attestForm");
@@ -675,6 +764,104 @@ __LIVE_CONTROLS__
     }
     function escapeHtml(value) {
       return String(value ?? "-").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+
+    const tamperStageOrder = ["copy", "mutate", "rehash", "locate", "isolate"];
+    const tamperFinalStates = ["pass", "pass", "fail", "fail", "pass"];
+
+    function cancelTamperPlayback() {
+      tamperPlaybackToken += 1;
+    }
+
+    function setTamperStage(index, state) {
+      const id = tamperStageOrder[index];
+      const node = document.querySelector(`[data-tamper-stage="${id}"]`);
+      if (node) node.className = `tamper-stage${state ? ` ${state}` : ""}`;
+    }
+
+    function resetTamperProcess(message = "等待检测") {
+      tamperStageOrder.forEach((_, index) => setTamperStage(index, ""));
+      const runState = document.querySelector("#tamperRunState");
+      runState.textContent = message;
+      runState.className = "tamper-run-state";
+      document.querySelector("#tamperBefore").textContent = "-";
+      document.querySelector("#tamperAfter").textContent = "-";
+      document.querySelector("#tamperTarget").textContent = "尚未选择检测区块";
+      document.querySelector("#tamperPrevHash").textContent = "-";
+      document.querySelector("#tamperStoredHash").textContent = "-";
+      document.querySelector("#tamperRecomputedHash").textContent = "-";
+      const official = document.querySelector("#officialVerdict");
+      const copy = document.querySelector("#copyVerdict");
+      official.className = "ledger-verdict";
+      official.innerHTML = "正式账本<strong>等待验证</strong>";
+      copy.className = "ledger-verdict";
+      copy.innerHTML = "篡改副本<strong>等待检测</strong>";
+    }
+
+    function populateTamperEvidence(tamper, revealThrough = 5) {
+      const trace = tamper && tamper.trace ? tamper.trace : {};
+      document.querySelector("#tamperTarget").textContent = revealThrough < 1
+        ? `已创建隔离副本：${trace.tampered_copy || "tampered ledger"}`
+        : (trace.block_index === undefined
+          ? "未返回篡改轨迹"
+          : `区块 #${trace.block_index} · ${trace.session_id || "未知会话"} · ${trace.payload_field || "carbon_kg"}`);
+      if (revealThrough >= 1) {
+        document.querySelector("#tamperBefore").textContent = trace.before_value ?? "-";
+        document.querySelector("#tamperAfter").textContent = trace.after_value ?? "-";
+      }
+      if (revealThrough >= 2) {
+        document.querySelector("#tamperPrevHash").textContent = shortHash(trace.prev_hash, 12);
+        document.querySelector("#tamperStoredHash").textContent = shortHash(trace.stored_hash, 12);
+        document.querySelector("#tamperRecomputedHash").textContent = shortHash(trace.recomputed_hash, 12);
+      }
+      const official = document.querySelector("#officialVerdict");
+      const copy = document.querySelector("#copyVerdict");
+      const officialOk = Boolean(trace.official_verification && trace.official_verification.valid);
+      const copyFailed = Boolean(trace.tampered_verification && trace.tampered_verification.valid === false);
+      if (revealThrough >= 4) {
+        official.className = `ledger-verdict${officialOk ? " ok" : " bad"}`;
+        official.innerHTML = `正式账本<strong>${officialOk ? "完整有效" : "验证异常"}</strong>`;
+        copy.className = `ledger-verdict${copyFailed ? " bad" : " ok"}`;
+        copy.innerHTML = `篡改副本<strong>${copyFailed ? "已识别并隔离" : "未识别异常"}</strong>`;
+      }
+    }
+
+    function renderTamperProcessComplete(tamper) {
+      if (!(tamper && tamper.trace)) {
+        resetTamperProcess(tamper && Object.keys(tamper).length ? "仅有旧版检测结果" : "等待检测");
+        return;
+      }
+      populateTamperEvidence(tamper);
+      tamperStageOrder.forEach((_, index) => setTamperStage(index, tamperFinalStates[index]));
+      const runState = document.querySelector("#tamperRunState");
+      runState.textContent = tamper.valid === false ? "异常已定位" : "检测完成";
+      runState.className = tamper.valid === false ? "tamper-run-state done" : "tamper-run-state";
+    }
+
+    function waitForPlayback(milliseconds) {
+      return new Promise(resolve => window.setTimeout(resolve, milliseconds));
+    }
+
+    async function playTamperProcess(tamper) {
+      cancelTamperPlayback();
+      const token = tamperPlaybackToken;
+      resetTamperProcess("正在创建隔离副本");
+      const runState = document.querySelector("#tamperRunState");
+      runState.className = "tamper-run-state active";
+      for (let index = 0; index < tamperStageOrder.length; index += 1) {
+        if (token !== tamperPlaybackToken) return;
+        populateTamperEvidence(tamper, index);
+        setTamperStage(index, "active");
+        runState.textContent = `监测进行中 · ${index + 1}/5`;
+        await waitForPlayback(650);
+        if (token !== tamperPlaybackToken) return;
+        setTamperStage(index, tamperFinalStates[index]);
+        if (index === 3) renderLedgerFlow(currentRecords, currentSummary.chain_verification || {}, tamper);
+      }
+      renderTamperProcessComplete(tamper);
+      renderLedgerStatus(currentSummary.chain_verification || {}, tamper);
+      const officialOk = Boolean(tamper.trace && tamper.trace.official_verification && tamper.trace.official_verification.valid);
+      statusBox.textContent = `篡改副本检测：${tamper.reason}，正式账本${officialOk ? "保持有效" : "存在异常"}。`;
     }
 
     function normalizeRecords(records) {
@@ -927,8 +1114,9 @@ __LIVE_CONTROLS__
       const hidden = flow.hiddenCount ? `<div class="ledger-more">${flow.focusedTamper ? "已定位异常区块，并展示最近 4 个区块。" : `前序 ${flow.hiddenCount} 个区块已折叠，以下展示最近 5 个。`}</div>` : "";
       container.innerHTML = hidden + flow.nodes.map(node => {
         const stateClass = node.tampered ? "bad" : (!node.connected || !node.chainValid ? "broken" : "");
+        const latestClass = latestGeneratedBlockHash && node.block_hash === latestGeneratedBlockHash ? "latest" : "";
         const stateText = node.tampered ? "篡改副本异常" : (node.connected ? "hash 连续" : "前序 hash 不匹配");
-        return `<article class="ledger-node ${stateClass}">
+        return `<article class="ledger-node ${stateClass} ${latestClass}">
           <div class="ledger-index">#${node.index}</div>
           <div class="ledger-copy">
             <strong>${escapeHtml(node.session_id)} · ${stateText}</strong>
@@ -1021,7 +1209,7 @@ __LIVE_CONTROLS__
         return (!station || record.station_id === station) && (!search || haystack.includes(search));
       });
       document.querySelector("#recordsBody").innerHTML = filtered.map(record => `
-        <tr>
+        <tr class="${latestGeneratedBlockHash && record.block_hash === latestGeneratedBlockHash ? "latest-record" : ""}">
           <td>${escapeHtml(record.session_id)}</td>
           <td>${escapeHtml(record.station_id)}</td>
           <td><code>${escapeHtml(shortHash(record.vehicle_hash, 8))}</code></td>
@@ -1054,6 +1242,11 @@ __LIVE_CONTROLS__
       renderCharts(currentRecords);
       renderLedgerFlow(currentRecords, currentSummary.chain_verification || {}, currentTamper);
       renderRecords(currentRecords);
+      if (pageConfig.mode === "report" && currentTamper && Object.keys(currentTamper).length) {
+        renderTamperProcessComplete(currentTamper);
+      } else if (!(currentTamper && currentTamper.trace)) {
+        resetTamperProcess();
+      }
     }
 
     async function api(path, options = {}) {
@@ -1078,23 +1271,60 @@ __LIVE_CONTROLS__
         event.preventDefault();
         const data = Object.fromEntries(new FormData(form).entries());
         try {
+          cancelTamperPlayback();
           const result = await api("/api/attest", { method: "POST", body: JSON.stringify(data) });
           statusBox.textContent = `已提交区块：${result.attestation.block_hash}`;
           currentTamper = {};
+          latestGeneratedBlockHash = result.attestation.block_hash;
           await refresh();
         } catch (error) { statusBox.textContent = `Error: ${error.message}`; }
       });
+      document.querySelector("#randomAttestation").addEventListener("click", async event => {
+        const button = event.currentTarget;
+        const originalText = button.textContent;
+        cancelTamperPlayback();
+        button.disabled = true;
+        button.textContent = "正在生成并写链...";
+        try {
+          const result = await api("/api/random-attestation", { method: "POST", body: "{}" });
+          currentTamper = {};
+          latestGeneratedBlockHash = result.attestation.block_hash;
+          statusBox.textContent = `已随机生成并存证：${result.session.session_id} · ${format(result.session.charge_kwh)} kWh`;
+          await refresh();
+        } catch (error) {
+          currentTamper = {};
+          resetTamperProcess();
+          statusBox.textContent = `Error: ${error.message}`;
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
       document.querySelector("#initDemo").addEventListener("click", async () => {
+        cancelTamperPlayback();
         await api("/api/init-demo", { method: "POST", body: JSON.stringify({ reset: true, count: 36, seed: 42 }) });
         statusBox.textContent = "样例数据已重置。";
         currentTamper = {};
+        latestGeneratedBlockHash = "";
+        resetTamperProcess();
         await refresh();
       });
-      document.querySelector("#tamperDemo").addEventListener("click", async () => {
-        currentTamper = await api("/api/tamper-demo", { method: "POST", body: "{}" });
-        statusBox.textContent = `篡改副本检测：${currentTamper.reason}`;
-        renderLedgerStatus(currentSummary.chain_verification || {}, currentTamper);
-        renderLedgerFlow(currentRecords, currentSummary.chain_verification || {}, currentTamper);
+      document.querySelector("#tamperDemo").addEventListener("click", async event => {
+        const button = event.currentTarget;
+        cancelTamperPlayback();
+        button.disabled = true;
+        latestGeneratedBlockHash = "";
+        statusBox.textContent = "正在生成隔离副本并采集篡改证据...";
+        try {
+          currentTamper = await api("/api/tamper-demo", { method: "POST", body: "{}" });
+          await playTamperProcess(currentTamper);
+        } catch (error) {
+          currentTamper = {};
+          resetTamperProcess("检测未启动");
+          statusBox.textContent = `Error: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
       });
     }
 
