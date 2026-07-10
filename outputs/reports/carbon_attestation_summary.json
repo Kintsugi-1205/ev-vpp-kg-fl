@@ -13,8 +13,8 @@
   "credit_policy_versions": [
     "ev-vpp-carbon-v2"
   ],
-  "first_attestation_id": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9",
-  "last_block_hash": "6462d35afa2afc658ab0d899672a8579aae83773e9bccc5488ff05ac6378580a",
+  "first_attestation_id": "c9714a6d7bb5a6c4ff22d835eaa53b1de58df1d1baa6492095b7b6ec1bb64d1d",
+  "last_block_hash": "2d4bee6372bfa12949d4c7f2087e79327e2086a065ab7f794229237386e28b52",
   "chain_verification": {
     "valid": true,
     "reason": "ledger chain is valid",
@@ -25,6 +25,6 @@
     "valid": false,
     "reason": "block hash mismatch",
     "block_index": 1,
-    "block_hash": "aad50f09581852ee3a8b371c21ad36f1e5807057d383eedb3b0a8da35d3b8ce9"
+    "block_hash": "c9714a6d7bb5a6c4ff22d835eaa53b1de58df1d1baa6492095b7b6ec1bb64d1d"
   }
 }
