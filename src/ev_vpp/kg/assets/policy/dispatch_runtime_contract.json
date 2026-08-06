@@ -1,0 +1,149 @@
+{
+  "contract_id": "W07M04_DISPATCH_RUNTIME_CONTRACT",
+  "purpose": "Describe the minimal runtime contract needed to move the M03 static dispatch slice into dynamic KG execution.",
+  "shape_contracts": {
+    "SHAPE_SOC_DEPARTURE_SAFE": {
+      "target_types": [
+        "Vehicle",
+        "V2GDischargeEvent"
+      ],
+      "required_fields": [
+        "current_soc_percent",
+        "minimum_departure_soc_percent",
+        "projected_soc_after_discharge_percent"
+      ],
+      "role": "hard_constraint"
+    },
+    "SHAPE_STAY_WINDOW_AND_TARIFF": {
+      "target_types": [
+        "ChargingEvent",
+        "DispatchPolicyProfile"
+      ],
+      "required_fields": [
+        "planned_stay_h",
+        "tariff_CNY_per_kWh",
+        "delay_hours"
+      ],
+      "role": "reward_or_block"
+    },
+    "SHAPE_V2G_SOC_AND_AUTH": {
+      "target_types": [
+        "V2GDischargeEvent",
+        "Vehicle"
+      ],
+      "required_fields": [
+        "owner_authorization_status",
+        "discharge_kWh",
+        "current_soc_percent"
+      ],
+      "role": "eligibility_check"
+    },
+    "SHAPE_DEMAND_RESPONSE_VALID_RATIO": {
+      "target_types": [
+        "DemandResponseEvent"
+      ],
+      "required_fields": [
+        "target_response_kW",
+        "actual_response_kW",
+        "response_ratio"
+      ],
+      "role": "settlement_check"
+    },
+    "SHAPE_PARKING_OVERSTAY": {
+      "target_types": [
+        "ParkingEvent"
+      ],
+      "required_fields": [
+        "overstay_minutes",
+        "overstay_fee_rate_CNY_per_min"
+      ],
+      "role": "cost_term"
+    },
+    "SHAPE_GREEN_ENERGY_ACCOUNTING": {
+      "target_types": [
+        "GreenCertificateAsset",
+        "ChargingEvent",
+        "DispatchPolicyProfile"
+      ],
+      "required_fields": [
+        "energy_kWh",
+        "green_cert_bonus_per_kWh"
+      ],
+      "role": "carbon_reward"
+    }
+  },
+  "outcome_contracts": {
+    "OUTCOME_BLOCK_ACTION": {
+      "write_prefix": "DispatchActionContext.blocked",
+      "role": "constraint_result"
+    },
+    "OUTCOME_WRITE_COST_TERM": {
+      "write_prefix": "DispatchActionContext.cost_terms",
+      "role": "cost_term"
+    },
+    "OUTCOME_WRITE_REWARD_TERM": {
+      "write_prefix": "DispatchActionContext.reward_terms",
+      "role": "reward_term"
+    },
+    "OUTCOME_ADD_CARBON_REWARD": {
+      "write_prefix": "DispatchActionContext.carbon_reward",
+      "role": "carbon_reward"
+    },
+    "OUTCOME_MARK_SETTLEMENT_ELIGIBLE": {
+      "write_prefix": "DemandResponseEvent.settlement_eligible",
+      "role": "settlement_state"
+    },
+    "OUTCOME_WRITE_MULTI_OBJECTIVE_SCORE": {
+      "write_prefix": "DispatchActionContext.score_total",
+      "role": "scheduler_score"
+    }
+  },
+  "rl_interface_seed": {
+    "state_terms": [
+      "Vehicle.current_soc_percent",
+      "Vehicle.minimum_departure_soc_percent",
+      "Charger.rated_power_kW",
+      "Charger.tariff_CNY_per_kWh",
+      "ChargingEvent.planned_stay_h",
+      "ChargingEvent.energy_gap_kWh",
+      "ParkingEvent.overstay_minutes",
+      "Station.carbon_intensity",
+      "DemandResponseEvent.response_ratio",
+      "DispatchPolicyProfile.target_weights"
+    ],
+    "action_terms": [
+      "charge_now",
+      "delay_to_valley",
+      "v2g_peak_discharge",
+      "release_overstay_parking",
+      "safety_fast_charge"
+    ],
+    "constraint_terms": [
+      "DispatchActionContext.blocked",
+      "ShapeCheck.passed",
+      "Vehicle.minimum_departure_soc_percent",
+      "DemandResponseEvent.settlement_eligible"
+    ],
+    "reward_terms": [
+      "DispatchActionContext.cost_terms",
+      "DispatchActionContext.reward_terms",
+      "DispatchActionContext.carbon_reward",
+      "DispatchActionContext.score_total"
+    ],
+    "transition_terms": [
+      "projected_state_update.load_shifted_to_valley_kWh",
+      "projected_state_update.v2g_response_kWh",
+      "projected_state_update.parking_minutes_released",
+      "projected_state_update.projected_soc_after_discharge_percent"
+    ]
+  },
+  "runtime_order": [
+    "load_graph_state",
+    "build_dispatch_action_context",
+    "select_applicable_shapes_by_target_type",
+    "run_shape_checks",
+    "apply_outcome_bindings",
+    "aggregate_scheduler_score",
+    "write_selected_action_and_projected_state_update"
+  ]
+}

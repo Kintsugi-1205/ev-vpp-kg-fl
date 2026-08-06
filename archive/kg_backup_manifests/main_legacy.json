@@ -1,0 +1,28 @@
+{
+  "archive": "archive/kg_backup/main_legacy",
+  "created_for": "KG v2 migration",
+  "content_policy": "metadata only; no archived content is exposed here",
+  "entries": [
+    {"original_path":"configs/training.yaml","size":361,"git_status":"tracked_clean","sha256":"b1c4f617f03a2915a43edecead605a2decd73d4556753699a7501ce5bf0048ec"},
+    {"original_path":"src/ev_vpp/data_pipeline/kg_builder.py","size":8594,"git_status":"tracked_clean","sha256":"98d627cea6b767684b1fb3f30053a92e127e55204b33e06a4176aea0864b91d2"},
+    {"original_path":"src/ev_vpp/learning/datasets.py","size":6098,"git_status":"tracked_clean","sha256":"b76f6a03b9cac048b2fcab1490b0c5e37aac74463c526f711d8f9d6ebbfff713"},
+    {"original_path":"src/ev_vpp/learning/models.py","size":3205,"git_status":"tracked_clean","sha256":"4b30749b51d54eb52d156017ef59642c533c8879034212b8972d5c24504617b8"},
+    {"original_path":"src/ev_vpp/learning/training.py","size":6622,"git_status":"tracked_clean","sha256":"6475826fa76ac1afcabf465b0be1d54a34ef038712ebfcf4b47ef43023cf45bd"},
+    {"original_path":"src/ev_vpp/learning/train_centralized.py","size":4577,"git_status":"tracked_clean","sha256":"df4c7e69cb5597b585669813c01d40718a8711711bd4313b7e27b7419bc14a83"},
+    {"original_path":"src/ev_vpp/learning/train_federated.py","size":8860,"git_status":"tracked_clean","sha256":"0c6379f01cfbbdee52dcb979f8c81aaacc45a6b21bb680d91d0b044911a89331"},
+    {"original_path":"src/ev_vpp/pipelines/build_data.py","size":547,"git_status":"tracked_clean","sha256":"deacdf22faec9375794aaed3c8055503d547c3c54c7700f9f5eaa7910a1435b2"},
+    {"original_path":"src/ev_vpp/pipelines/train_models.py","size":307,"git_status":"tracked_clean","sha256":"191b415044240388cada323d63baec3fcfa069d802e5cac3ed146af4669716e4"},
+    {"original_path":"outputs/models/centralized_kg_metrics.json","size":48106,"git_status":"tracked_clean","sha256":"45fae40418206e2f80614a55fbc1b0d61dcf3a8cbb3c5887ac423d8607b1a2c1"},
+    {"original_path":"outputs/models/centralized_kg_model.pt","size":51503,"git_status":"tracked_clean","sha256":"ebc570982f854b41d5192c39d33d9d8c161a8ef9263dc67d269e3ec787ac6484"},
+    {"original_path":"outputs/models/federated_kg_model.pt","size":51453,"git_status":"tracked_clean","sha256":"60b51ee7176ebbec697b6087a32d766555e4813ded096dd3b428b98758dfd899"},
+    {"original_path":"outputs/models/federated_metrics.json","size":33175,"git_status":"tracked_clean","sha256":"096ec6815a8895c2646df244a0587e5e33e4e77d6eb95f47839c5f94318bd5b0"},
+    {"original_path":"data/scores/client_metrics.json","size":2870,"git_status":"tracked_clean","sha256":"9436b166a97ec919069fe420a40bb43bea5a9accdf8b2c95a12051fa0f466a84"},
+    {"original_path":"data/scores/vpp_scores.json","size":104,"git_status":"tracked_clean","sha256":"51fa63b900a738ac70ea9a3513e42ab8b7d92d61f0e38640691b7aa2fa6255d1"},
+    {"original_path":"data/kg/nodes.csv","size":318773,"git_status":"HEAD_snapshot","sha256":"ef65c6258a7783357beb8fb059c879b4b5e1f0033bb4a7d57fc04f7b2bfb2ed3"},
+    {"original_path":"data/kg/edges.csv","size":4394679,"git_status":"HEAD_snapshot","sha256":"88782f86e3b638f321be1281fdb44c3dd1e4da38aeccda8ac0cc1d408400ca6b"},
+    {"original_path":"data/kg/triples.csv","size":2673415,"git_status":"HEAD_snapshot","sha256":"a931eace900e8b418833f5a1f9aac72b47f9ef2cde7060c0d23d31a43eb3374f"},
+    {"original_path":"data/kg/episode_node_attributes.csv","size":1171538,"git_status":"HEAD_snapshot","sha256":"94b87508b829299d09224adca9beca62f5f68ecc70fb9c434727c0c16f55cf26"},
+    {"original_path":"data/kg/kg_schema.json","size":1828,"git_status":"HEAD_snapshot","sha256":"00853d1d2f0e38253434aa90c53556ec91435fc4da15de6d2da962f4124258d5"},
+    {"original_path":"data/kg/kg_summary.json","size":632,"git_status":"HEAD_snapshot","sha256":"e45228dfaab9cc2f3f4ce4eda3d5b55db8d8fa6e5be1e2e41c9e1201daf08ad2"}
+  ]
+}

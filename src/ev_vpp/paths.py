@@ -11,8 +11,10 @@ DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 EPISODE_DIR = DATA_DIR / "episode"
 KG_DIR = DATA_DIR / "kg"
+KG_SCORE_DIR = KG_DIR / "scores"
 SCORE_DIR = DATA_DIR / "scores"
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
+KG_OUTPUT_DIR = OUTPUT_DIR / "kg"
 LEDGER_DIR = OUTPUT_DIR / "ledgers"
 MODEL_DIR = OUTPUT_DIR / "models"
 REPORT_DIR = OUTPUT_DIR / "reports"
@@ -24,11 +26,13 @@ def ensure_runtime_dirs() -> None:
         RAW_DIR,
         EPISODE_DIR,
         KG_DIR,
+        KG_SCORE_DIR,
         SCORE_DIR,
         LEDGER_DIR,
         MODEL_DIR,
         REPORT_DIR,
         FIGURE_DIR,
+        KG_OUTPUT_DIR,
     ]:
         path.mkdir(parents=True, exist_ok=True)
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ev_vpp.kg.rules import RuleEvaluator
+
 from .state import DispatchCandidate, DispatchDecision
 
 
@@ -20,6 +22,20 @@ class CarbonAwareDispatchPolicy:
         self.flex_margin_threshold_h = flex_margin_threshold_h
         self.low_carbon_threshold_g_per_kwh = low_carbon_threshold_g_per_kwh
         self.high_carbon_threshold_g_per_kwh = high_carbon_threshold_g_per_kwh
+        self.rule_evaluator = RuleEvaluator()
+
+    def _rule_state(self, candidate: DispatchCandidate, *, energy_kwh: float) -> dict[str, float | bool]:
+        return {
+            "current_soc_percent": candidate.current_soc_percent,
+            "minimum_departure_soc_percent": candidate.minimum_departure_soc_percent,
+            "projected_soc_after_discharge_percent": candidate.projected_soc_after_discharge_percent,
+            "owner_authorized": candidate.owner_authorized,
+            "energy_kwh": energy_kwh,
+            "discharge_kwh": energy_kwh,
+            "tariff_cny_per_kwh": candidate.tariff_cny_per_kwh,
+            "green_energy_kwh": candidate.green_energy_kwh,
+            "green_cert_bonus_per_kwh": candidate.green_cert_bonus_per_kwh,
+        }
 
     def decide(
         self,
@@ -48,6 +64,14 @@ class CarbonAwareDispatchPolicy:
 
         energy_cap = min(candidate.v2g_available_energy_kwh, candidate.rated_power_kw * duration_h)
         if grid_ci_g_per_kwh >= self.high_carbon_threshold_g_per_kwh and energy_cap > 0:
+            rule = self.rule_evaluator.evaluate(
+                self._rule_state(candidate, energy_kwh=energy_cap), "v2g_peak_discharge"
+            )
+            if rule.blocked:
+                return DispatchDecision(
+                    candidate.episode_key, candidate.vpp_id, False, 0.0, 0.0, 0.0,
+                    "rule_blocked:" + ",".join(rule.reasons),
+                )
             offset = energy_cap * grid_ci_g_per_kwh / 1000.0
             return DispatchDecision(
                 candidate.episode_key,
@@ -60,6 +84,14 @@ class CarbonAwareDispatchPolicy:
             )
         if grid_ci_g_per_kwh <= self.low_carbon_threshold_g_per_kwh:
             energy = candidate.rated_power_kw * duration_h
+            rule = self.rule_evaluator.evaluate(
+                self._rule_state(candidate, energy_kwh=energy), "charge_now"
+            )
+            if rule.blocked:
+                return DispatchDecision(
+                    candidate.episode_key, candidate.vpp_id, False, 0.0, 0.0, 0.0,
+                    "rule_blocked:" + ",".join(rule.reasons),
+                )
             return DispatchDecision(
                 candidate.episode_key,
                 candidate.vpp_id,

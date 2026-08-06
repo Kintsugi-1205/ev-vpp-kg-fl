@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from ev_vpp.pipelines import build_data, run_governance
+from ev_vpp.kg import builder
+from ev_vpp.kg.training import train_all
+from ev_vpp.pipelines import run_governance
 
 
 def main() -> None:
-    build_data.main()
+    builder.main()
+    train_all()
     run_governance.main()
 
 

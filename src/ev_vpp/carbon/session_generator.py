@@ -36,7 +36,7 @@ def train_session_generator(
     target = Path(model_path)
     if not source.exists():
         raise FileNotFoundError(
-            f"episode dataset not found: {source}; run `python run.py build-data` first"
+            f"episode dataset not found: {source}; run `python run.py kg-build` first"
         )
 
     frame = pd.read_csv(source)
@@ -130,7 +130,7 @@ def load_session_generator(
     if not path.exists():
         raise FileNotFoundError(
             f"charging-session generator model not found: {path}; run "
-            "`python run.py carbon train-generator` or `python run.py build-data` first"
+            "`python run.py kg-build` and `python run.py carbon train-generator` first"
         )
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))

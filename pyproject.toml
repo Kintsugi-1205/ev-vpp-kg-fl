@@ -19,6 +19,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "ev_vpp.governance" = ["assets/*.js"]
+"ev_vpp.kg" = ["assets/rules/*.csv", "assets/policy/*.json", "assets/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

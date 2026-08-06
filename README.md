@@ -1,55 +1,47 @@
-# EV-VPP 联邦治理、知识图谱与碳效调度
+# EV-VPP 联邦治理、KG v2 与碳效调度
 
-EV-VPP 将多聚合商数据贡献、episode 级灵活性预测、联邦知识图谱训练、区块链存证、碳核算和调度优先权结算串成一个可复现的工程闭环。
+EV-VPP 将四类充电场景的 56 个原始日文件转化为 Episode 和五分钟层级时空图，训练 KG v2 多模态、灵活性、负荷预测、推荐和联邦模型，并把通过质量门禁的模型分数接入治理、碳核算和调度规则。
 
 ```text
-数据贡献与授权 -> Episode 样本 -> 知识图谱与联邦训练 -> 贡献评分与区块链存证 -> 碳效调度约束输出
+data/raw -> KG v2 构建 -> 模型训练 -> 验证集质量门禁 -> 治理与调度
 ```
 
-## 文档入口
+## 文档
 
+- [Quickstart](docs/QUICKSTART.md)
 - [整体技术文档](docs/EV-VPP整体技术文档.md)
-- [Quickstart 启动命令](docs/QUICKSTART.md)
+- [总体任务目标](docs/总体任务目标.md)
 
-## 项目结构
+## 主要目录
 
 ```text
-configs/                 # 场景和训练配置
-data/
-  raw/                   # EV_Dataset_<Scenario>_Dxx.csv
-  episode/               # episode 级样本
-  kg/                    # 知识图谱节点、边、三元组和 schema
-  scores/                # VPP 质量分和客户端指标
-src/ev_vpp/
-  data_pipeline/         # raw -> episode -> KG
-  learning/              # 表格基线、集中式 KG、联邦 KG
-  governance/            # 合约、贡献评分、结算、链式账本、存证
-  carbon/                # 双轨碳核算与内部碳效积分
-  dispatch/              # Priority_Mask 与碳敏感规则调度
-  pipelines/             # 端到端入口
-outputs/
-  ledgers/               # 链式账本
-  models/                # 模型权重和训练指标
-  reports/               # 治理和结算报告
-  figures/
-docs/                    # 长期维护文档
-tests/                   # 自动化测试
-read_md/                 # 保留的原始任务依据
+configs/                 # 场景、训练和版本化碳因子配置
+data/raw/                # 56 个 EV_Dataset_<Scenario>_Dxx.csv
+data/episode/            # Episode 数据
+data/kg/                 # KG v2、时空图、Embedding 和批准分数
+src/ev_vpp/kg/           # KG v2 数据、模型、训练、规则和校验
+src/ev_vpp/governance/   # 合约、贡献评分、结算和存证
+src/ev_vpp/carbon/       # 双轨碳核算与碳效积分
+src/ev_vpp/dispatch/     # 规则前置层与 Priority_Mask 下发
+outputs/kg/              # KG v2 checkpoint、manifest 和指标
 ```
 
-## 快速启动
+## 快速运行
 
 ```bash
-python run.py build-data
-python run.py train-federated --aggregation positive --use-pos-weight
+python run.py kg-build
+python run.py kg-train-all
+python run.py kg-validate
 python run.py governance
+python run.py test
 ```
+
+联邦模型只有在验证集同时满足 `dispatchable_recall >= 0.80`、`false_dispatch_rate <= 0.25` 和 `margin_r2 >= 0` 时才生成批准分数；否则治理命令失败关闭。
 
 碳足迹存证演示：
 
 ```bash
+python run.py carbon train-generator
 python run.py carbon init-demo
 python run.py carbon serve --port 8000
 ```
-
-更多模块命令和一键启动方式见 [docs/QUICKSTART.md](docs/QUICKSTART.md)。

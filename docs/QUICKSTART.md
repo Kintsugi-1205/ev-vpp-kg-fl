@@ -1,265 +1,98 @@
 # EV-VPP Quickstart
 
-本文集中记录 EV-VPP 项目的各模块启动命令、一键启动命令、常见参数和输出路径。所有命令都从项目根目录运行，不需要先把项目安装成 Python 包。
+所有命令均从项目根目录运行。
 
-## 1. 环境依赖
-
-如果当前环境已经安装 `numpy`、`pandas`、`scikit-learn`、`torch`、`pytest`，可以跳过本节。
+## 1. 环境与数据
 
 ```bash
 python -m pip install numpy pandas scikit-learn torch pytest
 ```
 
-## 2. 数据准备
-
-将原始数据放入：
+`data/raw/` 必须包含四个场景各 D01–D14、合计 56 个文件：
 
 ```text
-data/raw/
+EV_Dataset_<Commercial|Highway|Office|Residential>_Dxx.csv
 ```
 
-文件命名格式：
+固定隔离划分为 D01–D10 训练、D11–D12 验证、D13–D14 测试。Scaler、类别词表、KMeans 中心和相关边只在训练区间拟合。
 
-```text
-EV_Dataset_<Scenario>_Dxx.csv
-```
-
-示例：
-
-```text
-EV_Dataset_Commercial_D01.csv
-EV_Dataset_Highway_D01.csv
-EV_Dataset_Office_D01.csv
-EV_Dataset_Residential_D01.csv
-```
-
-## 3. 查看命令
+## 2. KG v2 数据构建与校验
 
 ```bash
-python run.py --help
-python run.py carbon --help
+python run.py kg-build
+python run.py kg-validate
 ```
 
-## 4. 数据构建
-
-一键构建 episode 样本和知识图谱：
-
-```bash
-python run.py build-data
-```
-
-输出：
+主要输出：
 
 ```text
 data/episode/episode_all.csv
-data/episode/episode_<scenario>.csv
-outputs/models/charging_session_generator.json
 data/kg/nodes.csv
 data/kg/edges.csv
-data/kg/triples.csv
-data/kg/episode_node_attributes.csv
-data/kg/kg_schema.json
-data/kg/kg_summary.json
+data/kg/temporal_5min.csv
+data/kg/correlation_edges.csv
+data/kg/vehicle_inference.json
+data/kg/source_hashes.json
+data/kg/validation_report.json
 ```
 
-## 5. 单模块训练
+构建器生成 Region/GridNode/VPP/Station/Charger/Event 层级图、匿名 VehicleSession、训练期 KMeans 推断车辆类、版本化碳记录，以及训练期 Charger Top-5 相关边。缺少真实拓扑时只生成 `derived_logical_topology`，不会伪造坐标。
 
-表格基线：
+## 3. 模型训练
+
+按依赖顺序训练全部固定配置：
 
 ```bash
-python run.py train-tabular
+python run.py kg-train-all
 ```
 
-集中式 KG：
+也可以分步运行：
 
 ```bash
-python run.py train-centralized
+python run.py kg-train-embeddings
+python run.py kg-train-flexibility
+python run.py kg-train-forecast
+python run.py kg-train-recommender
+python run.py kg-train-federated
 ```
 
-联邦 KG：
-
-```bash
-python run.py train-federated --aggregation positive --use-pos-weight
-```
-
-联邦训练常见参数：
-
-```bash
-python run.py train-federated \
-  --rounds 20 \
-  --local-epochs 3 \
-  --aggregation positive \
-  --positive-lambda 5.0 \
-  --use-pos-weight
-```
-
-可选聚合策略：
+联邦训练依赖本次主数据生成的集中式灵活性 checkpoint，因此单独运行时应先执行 `kg-train-flexibility`。所有产物写入：
 
 ```text
---aggregation sample     # 传统按样本量 FedAvg
---aggregation uniform    # 客户端均权
---aggregation positive   # 样本量 + 正样本贡献加权
+outputs/kg/models/
+outputs/kg/metrics/
+data/kg/embeddings/
+data/kg/scores/
 ```
 
-少数类训练参数：
+负荷预测报告同时包含 STGNN、LSTM 和 Persistence；灵活性报告包含表格基线。对照基线不会进入治理。
 
-```text
---use-pos-weight
---no-use-pos-weight
---focal-gamma <float>
-```
-
-## 6. 训练全流程
-
-依次运行表格基线、集中式 KG 和联邦 KG：
-
-```bash
-python run.py train-models
-```
-
-输出：
-
-```text
-outputs/models/tabular_baseline_model.pt
-outputs/models/tabular_baseline_metrics.json
-outputs/models/centralized_kg_model.pt
-outputs/models/centralized_kg_metrics.json
-outputs/models/federated_kg_model.pt
-outputs/models/federated_metrics.json
-data/scores/vpp_scores.json
-data/scores/client_metrics.json
-```
-
-## 7. 治理闭环
-
-运行数据授权、训练任务、贡献评分、收益结算、碳核算和存证流程：
+## 4. 治理闭环
 
 ```bash
 python run.py governance
 ```
 
-输出：
+只有联邦验证集满足以下门禁才存在 `data/kg/scores/approved_vpp_scores.json`：
 
 ```text
-outputs/ledgers/governance_ledger.jsonl
-outputs/reports/settlement_results.json
+dispatchable_recall >= 0.80
+false_dispatch_rate <= 0.25
+margin_r2 >= 0
+所有关键指标为有限值
 ```
 
-## 8. 一键启动
+门禁失败时保留 checkpoint 和 `model_rejection.json`，治理命令终止且不回退旧模型或表格基线。
 
-一键运行数据构建和治理闭环：
+## 5. 一键演示、碳存证与测试
 
 ```bash
 python run.py demo
-```
-
-注意：`demo` 会先执行 `build-data`，因此需要提前准备 `data/raw/` 原始数据。
-
-## 9. 碳足迹存证 Demo
-
-样例会话由持久化的场景高斯 Copula 模型合成，模型只保存分布参数，不保存或抽取训练数据行。`build-data` 会自动训练该模型；已有 episode 数据时也可以单独重新训练：
-
-```bash
 python run.py carbon train-generator
-```
-
-初始化 36 条合成充电会话、碳足迹存证账本和 HTML 报告：
-
-```bash
 python run.py carbon init-demo
-```
-
-新增一条命令行输入的充电碳足迹存证：
-
-```bash
-python run.py carbon add --vehicle EV001 --station ST-1 --charge-kwh 18.5 --green-ratio 0.72 --grid-ci 315
-```
-
-使用官方区域因子、可信计量或已核销绿证时，可增加 `--region`、`--metering-source`、`--factor-source`、`--certified-green-ratio`、`--green-certificate-id`、`--green-certificate-retired` 和 `--green-certificate-time-matched`。碳效积分公式见：[碳效积分 v2 核算规则](carbon_credit_policy_v2.md)。
-
-查看账本记录：
-
-```bash
-python run.py carbon list
-```
-
-验证账本：
-
-```bash
 python run.py carbon verify
-```
-
-运行篡改检测演示：
-
-```bash
-python run.py carbon tamper-demo
-```
-
-重新生成 HTML 报告：
-
-```bash
-python run.py carbon report
-```
-
-启动本地 Web 输入页：
-
-```bash
 python run.py carbon serve --port 8000
-```
-
-访问：
-
-```text
-http://127.0.0.1:8000
-```
-
-碳足迹存证输出：
-
-```text
-outputs/ledgers/carbon_attestation_ledger.jsonl
-outputs/ledgers/tampered_carbon_attestation_ledger.jsonl
-outputs/models/charging_session_generator.json
-outputs/reports/sample_charging_data.json
-outputs/reports/carbon_attestation_summary.json
-outputs/reports/carbon_attestation_report.html
-```
-
-HTML 页面介绍和使用说明见：[碳存证 HTML 页面介绍与使用指南](carbon_attestation_html_guide.md)。
-
-## 10. 测试
-
-运行全部测试：
-
-```bash
 python run.py test
 ```
 
-等价于：
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python -m pytest -q
-```
-
-## 11. 常见输出路径
-
-```text
-data/episode/              # episode 样本
-data/kg/                   # 知识图谱数据
-data/scores/               # VPP 质量分和客户端指标
-outputs/models/            # 模型权重和训练指标
-outputs/ledgers/           # 链式账本
-outputs/reports/           # 治理和结算报告
-outputs/figures/           # 图表输出预留目录
-```
-
-## 12. 推荐顺序
-
-首次完整运行建议：
-
-```bash
-python run.py build-data
-python run.py train-federated --aggregation positive --use-pos-weight
-python run.py governance
-python run.py carbon init-demo
-python run.py test
-```
+`demo` 依次执行 KG 构建、全部 KG v2 训练和治理。可用 `python run.py --help` 查看当前命令；旧 KG 命令已移除并返回 `Unknown command`。

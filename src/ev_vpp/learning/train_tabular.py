@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 import numpy as np
 import pandas as pd
@@ -11,10 +12,11 @@ from sklearn.preprocessing import StandardScaler
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from ev_vpp.learning.datasets import EPISODE_PATH, scenario_chronological_splits
 from ev_vpp.learning.metrics import metrics_from_arrays, search_threshold
-from ev_vpp.learning.training import save_json
-from ev_vpp.paths import MODEL_DIR, ensure_runtime_dirs
+from ev_vpp.kg.datasets import split_indices
+from ev_vpp.paths import EPISODE_DIR, MODEL_DIR, ensure_runtime_dirs
+
+EPISODE_PATH = EPISODE_DIR / "episode_all.csv"
 
 
 NUMERIC_FEATURES = [
@@ -81,11 +83,16 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_features(frame: pd.DataFrame):
+def build_features(frame: pd.DataFrame, train_idx):
     numeric = frame[NUMERIC_FEATURES].astype(float)
     categorical = pd.get_dummies(frame[CATEGORICAL_FEATURES].astype(str), dtype=float)
     features = pd.concat([numeric, categorical], axis=1)
-    return StandardScaler().fit_transform(features).astype(np.float32), features.columns.tolist()
+    scaler = StandardScaler().fit(features.iloc[train_idx])
+    return scaler.transform(features).astype(np.float32), features.columns.tolist()
+
+
+def save_json(payload: dict, path) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def loss_fn(outputs: dict[str, torch.Tensor], batch: dict[str, torch.Tensor]) -> torch.Tensor:
@@ -152,9 +159,8 @@ def main() -> None:
     args = parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     frame = pd.read_csv(EPISODE_PATH)
-    x, feature_names = build_features(frame)
-    client_train_indices, val_idx, test_idx = scenario_chronological_splits(frame)
-    train_idx = np.concatenate(list(client_train_indices.values()))
+    train_idx, val_idx, test_idx = split_indices(frame)
+    x, feature_names = build_features(frame, train_idx)
     labels = frame["Flexible_Label"].to_numpy(dtype=np.float32)
     dispatchable = frame["Dispatchable_Flexible_Label"].to_numpy(dtype=np.float32)
     margin = frame["Flex_Margin_h"].to_numpy(dtype=np.float32)

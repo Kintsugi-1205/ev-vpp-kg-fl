@@ -1,0 +1,12 @@
+edge_id,source,relation,target,weight,confidence,provenance,version,attributes_json
+Correlation_Office_2_6,Charger_Office_02,correlated_with,Charger_Office_06,0.371879,0.371879,train_days_D01_D10,2.0,"{""signed_correlation"": 0.371879}"
+Correlation_Residential_2_4,Charger_Residential_02,correlated_with,Charger_Residential_04,0.341145,0.341145,train_days_D01_D10,2.0,"{""signed_correlation"": 0.341145}"
+Correlation_Residential_2_9,Charger_Residential_02,correlated_with,Charger_Residential_09,0.409905,0.409905,train_days_D01_D10,2.0,"{""signed_correlation"": 0.409905}"
+Correlation_Residential_3_15,Charger_Residential_03,correlated_with,Charger_Residential_15,0.336707,0.336707,train_days_D01_D10,2.0,"{""signed_correlation"": 0.336707}"
+Correlation_Residential_4_9,Charger_Residential_04,correlated_with,Charger_Residential_09,0.348593,0.348593,train_days_D01_D10,2.0,"{""signed_correlation"": 0.348593}"
+Correlation_Residential_4_14,Charger_Residential_04,correlated_with,Charger_Residential_14,0.334148,0.334148,train_days_D01_D10,2.0,"{""signed_correlation"": 0.334148}"
+Correlation_Residential_4_16,Charger_Residential_04,correlated_with,Charger_Residential_16,0.332233,0.332233,train_days_D01_D10,2.0,"{""signed_correlation"": 0.332233}"
+Correlation_Residential_5_8,Charger_Residential_05,correlated_with,Charger_Residential_08,0.303188,0.303188,train_days_D01_D10,2.0,"{""signed_correlation"": 0.303188}"
+Correlation_Residential_5_16,Charger_Residential_05,correlated_with,Charger_Residential_16,0.3268,0.3268,train_days_D01_D10,2.0,"{""signed_correlation"": 0.3268}"
+Correlation_Residential_8_12,Charger_Residential_08,correlated_with,Charger_Residential_12,0.350152,0.350152,train_days_D01_D10,2.0,"{""signed_correlation"": 0.350152}"
+Correlation_Residential_12_15,Charger_Residential_12,correlated_with,Charger_Residential_15,0.347221,0.347221,train_days_D01_D10,2.0,"{""signed_correlation"": 0.347221}"

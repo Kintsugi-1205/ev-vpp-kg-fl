@@ -12,8 +12,8 @@ from ev_vpp.carbon.accounting import CarbonAccountingService
 from ev_vpp.dispatch.bridge import DownstreamBridge
 from ev_vpp.governance.client import VPPClient
 from ev_vpp.governance.contract import DataUsagePolicy, GovernanceContract
-from ev_vpp.paths import RAW_DIR, SCORE_DIR, LEDGER_DIR, REPORT_DIR, ensure_runtime_dirs
-from ev_vpp.learning.training import save_json
+from ev_vpp.paths import RAW_DIR, KG_SCORE_DIR, LEDGER_DIR, REPORT_DIR, ensure_runtime_dirs
+from ev_vpp.kg.training import save_json
 
 
 SITE_CONFIGS = {
@@ -44,15 +44,19 @@ def count_records(csv_file: str) -> int:
 
 
 def load_quality_scores() -> dict[str, float]:
-    score_file = SCORE_DIR / "vpp_scores.json"
+    score_file = KG_SCORE_DIR / "approved_vpp_scores.json"
     if not score_file.exists():
-        return {}
+        rejection_file = KG_SCORE_DIR / "model_rejection.json"
+        detail = rejection_file.read_text(encoding="utf-8") if rejection_file.exists() else "no approved KG v2 model score"
+        raise RuntimeError(f"governance blocked: {detail}")
     raw_scores = json.loads(score_file.read_text(encoding="utf-8"))
     mapped = {}
     for site_id in SITE_CONFIGS:
         for key, value in raw_scores.items():
             if key.split("_")[-1] in site_id:
                 mapped[site_id] = float(value)
+    if set(mapped) != set(SITE_CONFIGS):
+        raise RuntimeError("governance blocked: approved VPP scores are incomplete")
     return mapped
 
 
@@ -76,7 +80,7 @@ def main() -> None:
 
     for vpp_id, csv_file in SITE_CONFIGS.items():
         client = VPPClient(vpp_id=vpp_id, dataset_path=str(csv_file))
-        client.data_quality_score = quality_scores.get(vpp_id, 0.85)
+        client.data_quality_score = quality_scores[vpp_id]
         vpp_clients[vpp_id] = client
         policy = DataUsagePolicy(
             scope="仅用于 EV 聚合行为建模、联邦训练、碳足迹核算与调度优先权结算",
@@ -97,9 +101,9 @@ def main() -> None:
 
     task = contract.create_training_task(
         participants=list(SITE_CONFIGS.keys()),
-        model_version="federated-kg-v1",
-        rounds=20,
-        local_epochs=3,
+        model_version="federated-kg-v2",
+        rounds=5,
+        local_epochs=1,
         metric_name="dispatchable_recall",
     )
     for vpp_id in SITE_CONFIGS:

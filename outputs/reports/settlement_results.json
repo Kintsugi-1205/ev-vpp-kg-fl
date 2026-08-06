@@ -2,7 +2,7 @@
   "Priority_Mask": [
     0,
     0,
-    0,
+    1,
     0
   ],
   "vpp_order": [
@@ -14,42 +14,42 @@
   "settlement_results": {
     "VPP_01_Commercial": {
       "vpp_id": "VPP_01_Commercial",
-      "contribution_score": 0.5012,
+      "contribution_score": 0.545,
       "carbon_priority_score": 0.4452,
-      "combined_priority_score": 0.4844,
-      "priority_credit": 484,
-      "revenue_share": 0.2292,
-      "carbon_service_quota": 50.12,
+      "combined_priority_score": 0.5151,
+      "priority_credit": 515,
+      "revenue_share": 0.1947,
+      "carbon_service_quota": 54.5,
       "priority_token": false
     },
     "VPP_02_Highway": {
       "vpp_id": "VPP_02_Highway",
-      "contribution_score": 0.5534,
+      "contribution_score": 0.5505,
       "carbon_priority_score": 0.2308,
-      "combined_priority_score": 0.4566,
-      "priority_credit": 457,
-      "revenue_share": 0.253,
-      "carbon_service_quota": 55.34,
+      "combined_priority_score": 0.4546,
+      "priority_credit": 455,
+      "revenue_share": 0.1967,
+      "carbon_service_quota": 55.05,
       "priority_token": false
     },
     "VPP_03_Office": {
       "vpp_id": "VPP_03_Office",
-      "contribution_score": 0.5706,
+      "contribution_score": 0.869,
       "carbon_priority_score": 0.4917,
-      "combined_priority_score": 0.5469,
-      "priority_credit": 547,
-      "revenue_share": 0.2609,
-      "carbon_service_quota": 57.06,
-      "priority_token": false
+      "combined_priority_score": 0.7558,
+      "priority_credit": 756,
+      "revenue_share": 0.3105,
+      "carbon_service_quota": 86.9,
+      "priority_token": true
     },
     "VPP_04_Residential": {
       "vpp_id": "VPP_04_Residential",
-      "contribution_score": 0.562,
+      "contribution_score": 0.8341,
       "carbon_priority_score": 0.0,
-      "combined_priority_score": 0.3934,
-      "priority_credit": 393,
-      "revenue_share": 0.2569,
-      "carbon_service_quota": 56.2,
+      "combined_priority_score": 0.5839,
+      "priority_credit": 584,
+      "revenue_share": 0.298,
+      "carbon_service_quota": 83.41,
       "priority_token": false
     }
   },

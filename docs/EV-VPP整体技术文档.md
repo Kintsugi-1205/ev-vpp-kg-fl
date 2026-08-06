@@ -24,12 +24,12 @@ configs/
 data/
   raw/                        # EV_Dataset_<Scenario>_Dxx.csv
   episode/                    # episode 级样本
-  kg/                         # KG 节点、边、三元组、schema
-  scores/                     # vpp_scores.json、client_metrics.json
+  kg/                         # KG v2、五分钟图、Embedding、批准分数
 
 src/ev_vpp/
-  data_pipeline/              # 原始数据 -> episode -> KG
-  learning/                   # 表格基线、集中式 KG、联邦 KG
+  data_pipeline/              # 原始数据 -> episode
+  kg/                         # KG v2 数据、图模型、规则、训练和校验
+  learning/                   # 表格对照和共享指标/聚合工具
   governance/                 # 合约、贡献评分、结算、链式账本、存证
   carbon/                     # 双轨碳核算与内部碳效积分
   dispatch/                   # Priority_Mask 与碳敏感调度规则
@@ -37,7 +37,8 @@ src/ev_vpp/
 
 outputs/
   ledgers/                    # governance_ledger.jsonl
-  models/                     # 模型权重和训练指标
+  kg/                         # KG v2 模型权重、manifest 和指标
+  models/                     # 非 KG 模型
   reports/                    # settlement_results.json
   figures/
 ```
@@ -103,12 +104,23 @@ min(Discharge_Energy_Cap_kWh, max(0, Flex_Margin_h) * Rated_Power_kW * 0.95)
 
 `Departure_Code` 可存在于原始数据中，但不进入模型输入和知识图谱关系。
 
-知识图谱节点类型：
+KG v2 统一节点类型：
 
 ```text
-Episode
+Region
+GridNode
+VPP
+Station
 Charger
-Zone
+VehicleSession
+InferredVehicleClass
+ChargingEvent
+ParkingEvent
+CarbonRecord
+PolicyRule
+DemandResponseEvent
+DispatchPolicyProfile
+Episode
 TimeSlot
 TariffPeriod
 ChargerType
@@ -119,21 +131,28 @@ Day
 FlexibilityClass
 ```
 
-核心关系：
+边统一使用 `edge_id/source/relation/target/weight/confidence/provenance/version`。核心关系：
 
 ```text
+VPP connected_to GridNode
+Station aggregated_by VPP
+Charger located_in Station
 Episode uses_charger Charger
-Episode located_in Zone
-Charger located_in Zone
+Episode has_vehicle_session VehicleSession
+VehicleSession inferred_as InferredVehicleClass
 Episode occurs_on Day
-Episode occurs_at TimeSlot
-Episode has_tariff_period TariffPeriod
-Episode has_charger_type ChargerType
-Episode has_initial_soc_level SOCLevel
+Episode starts_at TimeSlot
+Episode uses_tariff TariffPeriod
+Charger has_charger_type ChargerType
+VehicleSession has_soc_level SOCLevel
 Episode has_weather Weather
 Episode has_day_type DayType
-Episode has_flexibility_class FlexibilityClass
+Episode classified_as FlexibilityClass
 ```
+
+每个同名 Charger ID 都包含场景，避免跨场景冲突。未知区域固定为 `Region_UNSPECIFIED`；Station/GridNode 是标记为 `derived_logical_topology` 的逻辑拓扑，不包含虚构经纬度。车辆类用 D01–D10 的电池容量、额定功率、电压和充电类型执行固定 `KMeans(k=8, seed=42)`，D11–D14 只按最近中心分配。
+
+一秒级记录按场景、日期和 Charger 聚合为五分钟数据。训练期同场景 Charger 相关分为 `0.7×|功率相关| + 0.3×|占用相关|`，每节点最多保留 Top-5 且最低 0.3；验证和测试阶段不重算图。
 
 主要输出：
 
@@ -145,16 +164,22 @@ data/kg/triples.csv
 data/kg/episode_node_attributes.csv
 data/kg/kg_schema.json
 data/kg/kg_summary.json
+data/kg/temporal_5min.csv
+data/kg/correlation_edges.csv
+data/kg/vehicle_inference.json
+data/kg/source_hashes.json
 ```
 
 ## 4. 模型与联邦训练
 
-训练入口：
+KG v2 训练入口：
 
 ```text
-ev_vpp.learning.train_tabular       # 表格 MLP 基线
-ev_vpp.learning.train_centralized   # 集中式 KG 模型
-ev_vpp.learning.train_federated     # 联邦 KG 模型
+ev_vpp.kg.train_embeddings          # 五模态 64 维 Embedding
+ev_vpp.kg.train_flexibility         # HeteroTemporalKGModel
+ev_vpp.kg.train_forecast            # STGNN 三步负荷预测
+ev_vpp.kg.train_recommender         # Charger/场景 Top-K
+ev_vpp.kg.train_federated           # 四场景联邦细化
 ```
 
 联邦客户端按 `Scenario` 划分：
@@ -166,41 +191,36 @@ Office
 Residential
 ```
 
-默认联邦策略：
+固定快速训练：
 
 ```text
-aggregation = positive
-use_pos_weight = true
-positive_lambda = 5.0
-```
-
-支持聚合方式：
-
-```text
-sample    # 传统按样本量加权 FedAvg
-uniform   # 客户端均权
-positive  # 样本量 + 正样本贡献加权
+Embedding 5 epochs，patience 2
+集中式灵活性 10 epochs，hidden 64，4 heads，patience 3
+STGNN 10 epochs，hidden 64，2 graph layers，patience 3
+推荐 5 epochs，patience 2
+联邦 5 rounds，每客户端每轮 1 local epoch
 ```
 
 分类阈值不固定为 `0.5`，训练过程会在验证集上搜索阈值。
 
-模型选择优先级：
+分类阈值只在 D11–D12 验证集的 0.05–0.95 网格中选择。联邦治理门禁：
 
 ```text
-dispatchable_recall
-dispatchable_f1
-dispatchable_pr_auc
--margin_mae
+dispatchable_recall >= 0.80
+false_dispatch_rate <= 0.25
+margin_r2 >= 0
+关键指标有限
 ```
 
 联邦输出：
 
 ```text
-outputs/models/federated_kg_model.pt
-outputs/models/federated_metrics.json
-data/scores/vpp_scores.json
-data/scores/client_metrics.json
+outputs/kg/models/
+outputs/kg/metrics/
+data/kg/scores/approved_vpp_scores.json
 ```
+
+门禁失败时仍保存模型和拒绝报告，但删除批准分数并阻止治理。表格、LSTM 和 Persistence 仅用于对照报告。
 
 ## 5. 治理、存证与结算
 
@@ -259,11 +279,11 @@ created_at
 carbon_intensity = default_grid_intensity * (1 - 0.85 * grid_green_ratio)
 ```
 
-碳存证演示会话不直接抽取训练集记录。`build-data` 使用 episode 数据训练场景高斯 Copula，并将分位数曲线、相关矩阵和场景概率保存到 `outputs/models/charging_session_generator.json`；`carbon init-demo` 仅加载该模型生成新的合成会话。
+碳存证演示会话不直接抽取训练集记录。`carbon train-generator` 使用 episode 数据训练场景高斯 Copula，并将分位数曲线、相关矩阵和场景概率保存到 `outputs/models/charging_session_generator.json`；`carbon init-demo` 仅加载该模型生成新的合成会话。
 
 正式积分以版本化策略 `configs/carbon_credit_policy.json` 为准：位置口径减排量叠加减排率奖励和数据质量折扣；已核销且完成时段匹配的绿证只进入市场口径与绿电得分。周期碳效分占综合调度优先分的 30%，收益分成仍只按数据贡献分计算。详细公式见 `docs/carbon_credit_policy_v2.md`。
 
-调度层位于 `ev_vpp.dispatch`。第一版采用规则基线，不直接实现 SAC/PPO。
+调度层位于 `ev_vpp.dispatch`。KG v2 的规则执行器作为调度前置层，先执行授权/SOC 等硬约束，再计算成本、收益、碳奖励和多目标分；第一版不直接实现 SAC/PPO。
 
 调度输入：
 
@@ -345,8 +365,9 @@ Web 输入页和 HTML 报告只是演示层，不改变核心治理流程，也�
 常用入口：
 
 ```text
-ev_vpp.pipelines.build_data
-ev_vpp.pipelines.train_models
+ev_vpp.kg.builder
+ev_vpp.kg.train_all
+ev_vpp.kg.validation
 ev_vpp.pipelines.run_governance
 ev_vpp.pipelines.run_demo
 ev_vpp.pipelines.carbon_attestation
@@ -357,6 +378,10 @@ ev_vpp.pipelines.carbon_attestation
 验收命令：
 
 ```bash
+python run.py kg-build
+python run.py kg-train-all
+python run.py kg-validate
+python run.py governance
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q
 ```
 
