@@ -8,8 +8,8 @@
 
 | 文件 | 内容 | 当前加载行为 |
 | --- | --- | --- |
-| `occupancy.csv` | 站点占用率/负荷观测矩阵 | 目标变量和基础特征 |
-| `e_price.csv` | 电价矩阵 | 作为主价格特征 |
+| `occupancy.part-*.csv` | 站点占用率/负荷观测矩阵分片 | 自动按顺序拼接为 `occupancy.csv`，作为目标变量和基础特征 |
+| `e_price.part-*.csv` | 电价矩阵分片 | 自动按顺序拼接为 `e_price.csv`，作为主价格特征 |
 | `volume.part-*.csv` | 充电量矩阵分片 | 自动按顺序拼接为 `volume.csv` |
 | `duration.part-*.csv` | 充电时长矩阵分片 | 自动按顺序拼接为 `duration.csv` |
 | `s_price.part-*.csv` | 原始站点价格序列分片 | 保留作补充数据，当前主加载器不优先读取 |
@@ -20,9 +20,9 @@
 
 ## 分片规则
 
-原始 `volume.csv`、`duration.csv` 和 `s_price.csv` 超过 Git 单文件限制，已按完整 CSV 行切分为 `.part-001.csv`、`.part-002.csv` 等文件：
+原始 `occupancy.csv`、`e_price.csv`、`volume.csv`、`duration.csv` 和 `s_price.csv` 超过 25MB，已按完整 CSV 行切分为 `.part-001.csv`、`.part-002.csv` 等文件：
 
-- 每组分片按编号顺序排列，单个分片不超过 50,000,000 字节（50MB）；
+- 每组分片按编号顺序排列，单个分片不超过 25,000,000 字节（25MB）；
 - `part-001` 保留原始表头，后续分片只包含数据行；
 - 分片未改变数据行、字段顺序或字节内容；
 - 将同组分片按清单顺序直接拼接，可恢复原始 CSV 字节流；

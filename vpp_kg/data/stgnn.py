@@ -106,28 +106,29 @@ def _matrix(path: Path, *, first_column: bool = True) -> tuple[np.ndarray, list[
     return np.asarray(values, dtype=np.float32), [str(value) for value in ids], timestamps
 
 
-def _matrix_rows(path: Path, station_ids: Sequence[str]) -> np.ndarray:
-    """Read a headerless CSV shard using the station IDs from its first shard."""
+def _matrix_rows_with_timestamps(path: Path, station_ids: Sequence[str]) -> tuple[np.ndarray, list[str]]:
+    """Read a headerless CSV shard using IDs from its first shard."""
+    timestamps: list[str] = []
     values: list[list[float]] = []
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.reader(handle)
         for row in reader:
             if not row:
                 continue
+            timestamps.append(row[0].strip())
             cells = row[1:]
             values.append([_parse_float(cells[index] if index < len(cells) else None) for index in range(len(station_ids))])
     if not values:
         raise ValueError(f"dataset shard has no data rows: {path}")
-    return np.asarray(values, dtype=np.float32)
+    return np.asarray(values, dtype=np.float32), timestamps
 
 
-def _sharded_matrix(root: Path, name: str) -> tuple[np.ndarray, list[str]] | None:
-    """Load a row-preserving ``name.part-NNN.csv`` shard set, if present.
+def _matrix_rows(path: Path, station_ids: Sequence[str]) -> np.ndarray:
+    values, _ = _matrix_rows_with_timestamps(path, station_ids)
+    return values
 
-    The first shard contains the original header and subsequent shards contain
-    data rows only. Concatenating the shard bytes in numeric order reproduces
-    the original CSV exactly, while the loader keeps the original matrix API.
-    """
+
+def _shard_paths(root: Path, name: str) -> list[Path] | None:
     source = Path(name)
     suffix = source.suffix or ".csv"
     pattern = f"{source.stem}.part-*.{suffix.lstrip('.')}"
@@ -141,10 +142,37 @@ def _sharded_matrix(root: Path, name: str) -> tuple[np.ndarray, list[str]] | Non
     actual_names = [part.name for part in parts]
     if actual_names != expected_names:
         raise ValueError(f"dataset shards for {name} must be contiguous: {actual_names}")
-    first, station_ids, _ = _matrix(parts[0])
+    return parts
+
+
+def _matrix_with_shards(root: Path, name: str) -> tuple[np.ndarray, list[str], list[str]] | None:
+    """Load a normal CSV or its row-preserving ``name.part-NNN.csv`` set.
+
+    The first shard contains the original header and subsequent shards contain
+    data rows only. Concatenating the shard bytes in numeric order reproduces
+    the original CSV exactly, while the loader keeps the original matrix API.
+    """
+    path = root / name
+    if path.exists():
+        return _matrix(path)
+    parts = _shard_paths(root, name)
+    if not parts:
+        return None
+    first, station_ids, timestamps = _matrix(parts[0])
     values = [first]
-    values.extend(_matrix_rows(part, station_ids) for part in parts[1:])
-    return np.concatenate(values, axis=0), station_ids
+    for part in parts[1:]:
+        chunk, chunk_timestamps = _matrix_rows_with_timestamps(part, station_ids)
+        values.append(chunk)
+        timestamps.extend(chunk_timestamps)
+    return np.concatenate(values, axis=0), station_ids, timestamps
+
+
+def _sharded_matrix(root: Path, name: str) -> tuple[np.ndarray, list[str]] | None:
+    loaded = _matrix_with_shards(root, name)
+    if loaded is None:
+        return None
+    value, station_ids, _ = loaded
+    return value, station_ids
 
 
 def _static(path: Path, station_ids: Sequence[str]) -> np.ndarray:
@@ -226,25 +254,23 @@ def _edges(path: Path, station_ids: Sequence[str]) -> tuple[np.ndarray, np.ndarr
 
 def _aligned_matrix(root: Path, names: Iterable[str], reference: np.ndarray, station_ids: list[str]) -> tuple[np.ndarray, str]:
     for name in names:
-        path = root / name
-        if path.exists():
-            value, ids, _ = _matrix(path)
-            if ids != station_ids:
-                raise ValueError(f"station IDs differ between occupancy.csv and {name}")
-            return value[:reference.shape[0]], name
-        sharded = _sharded_matrix(root, name)
-        if sharded is not None:
-            value, ids = sharded
+        loaded = _matrix_with_shards(root, name)
+        if loaded is not None:
+            value, ids, _ = loaded
             if ids != station_ids:
                 raise ValueError(f"station IDs differ between occupancy.csv and {name} shards")
-            return value[:reference.shape[0]], f"{name} shards"
+            source = f"{name} shards" if not (root / name).exists() else name
+            return value[:reference.shape[0]], source
     return np.zeros_like(reference), "derived_zero"
 
 
 def load_st_data(config: RuntimeConfig | None = None, dataset_name: str = "ST-EVCDP") -> STData:
     config = config or RuntimeConfig.default()
     root = config.dataset("source", "shenzhen", dataset_name)
-    occupancy, station_ids, timestamps = _matrix(root / "occupancy.csv")
+    occupancy_data = _matrix_with_shards(root, "occupancy.csv")
+    if occupancy_data is None:
+        raise FileNotFoundError(root / "occupancy.csv")
+    occupancy, station_ids, timestamps = occupancy_data
     price, price_source = _aligned_matrix(root, ("price.csv", "e_price.csv"), occupancy, station_ids)
     volume, volume_source = _aligned_matrix(root, ("volume.csv",), occupancy, station_ids)
     duration, duration_source = _aligned_matrix(root, ("duration.csv",), occupancy, station_ids)

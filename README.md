@@ -22,7 +22,7 @@ python -m vpp_kg dashboard
 ```text
 vpp_kg/                         当前融合模型、训练、VFL和业务闭环
 artifacts/kgv4/                 模型资产、运行记录和冻结基准
-datasets/                       唯一允许的目录外数据输入（超限 CSV 使用行级分片）
+datasets/                       唯一允许的目录外数据输入（源数据单文件不超过 25MB）
 documentation/                  架构、论文和运行说明
 archive/                        旧版本代码与审计材料
 ```

@@ -1,0 +1,829 @@
+{
+  "schema_version": "dataset-shards-1",
+  "dataset": "EV charging scenario CSVs",
+  "shard_limit_bytes": 25000000,
+  "header_in_first_part_only": true,
+  "byte_reassembly": "concatenate parts in listed order",
+  "files": [
+    {
+      "original": "EV_Dataset_Commercial_D01.csv",
+      "original_bytes": 27625922,
+      "original_sha256": "c41bf48fdc11168d45467061ed02e445621fe68d61ec1ca4875ce52f125e4c02",
+      "data_rows": 159822,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D01.part-001.csv",
+          "bytes": 24999989,
+          "sha256": "db3cadb7d747430b4b4573a897644190494ec01a5a2f98a7daf021e15f99873a"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D01.part-002.csv",
+          "bytes": 2625933,
+          "sha256": "d7cd47750146fe76a142c0ceccc6979bd9d0e3074c80b3ce296013612b5575c0"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D03.csv",
+      "original_bytes": 26405058,
+      "original_sha256": "9baef43495c913c53de43cbf42f00e2183002875f79664a954339939e42547c2",
+      "data_rows": 159832,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D03.part-001.csv",
+          "bytes": 24999953,
+          "sha256": "2d5a1b48bfc52aeeee62b18dda4eae345fe7a7b50895e5d50dc11050f672e9fe"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D03.part-002.csv",
+          "bytes": 1405105,
+          "sha256": "70fb963d4fe7f8ae878aee46362ee072a8f8fcfa755f4d76eb316f63d4e495e2"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D04.csv",
+      "original_bytes": 25372963,
+      "original_sha256": "7d386aa49d038c0b29ce4d8df4a180b92e86ddd93796f76138c7feaa7811e235",
+      "data_rows": 149395,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D04.part-001.csv",
+          "bytes": 24999928,
+          "sha256": "d0c3627e565850c87c3f583122f11370ccd2a0b14e7dee6a55f339dac0fd5b52"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D04.part-002.csv",
+          "bytes": 373035,
+          "sha256": "8025adc14a613a8599fb32ee4ee5a00408b6d83b2a1ba6208eaefbb2d7cfaff5"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D05.csv",
+      "original_bytes": 26644087,
+      "original_sha256": "948e909d0ccccdc2024dc9e47ac59bf6dd31d5595fbe40e991a46e1ea87e9e84",
+      "data_rows": 157277,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D05.part-001.csv",
+          "bytes": 24999929,
+          "sha256": "a3dc80f0adfe4361586001364e429c3e4c9ab29a0378d67ef0ce720e573f1e4d"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D05.part-002.csv",
+          "bytes": 1644158,
+          "sha256": "3505a983f14e2be924f72f219a557f2c19d19aaf2a50d8710768971a08080f8d"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D06.csv",
+      "original_bytes": 28897287,
+      "original_sha256": "610b5180ba6392019ba5c6cc59b65069b9868fbc72bdc6e785090cf4cc0df3b8",
+      "data_rows": 169635,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D06.part-001.csv",
+          "bytes": 24999961,
+          "sha256": "a9acc8b52cecb90ad92a69c9ed21bae32d689261bc730ce97d61400cedd13d6a"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D06.part-002.csv",
+          "bytes": 3897326,
+          "sha256": "077c6fc7bca266a71c8f9d56f28cbb2b016e4babdfe5637463c2475f52560cf3"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D07.csv",
+      "original_bytes": 27449287,
+      "original_sha256": "231b32777594a7339325234bacd6917edf386b505d1ef3a7bca1908a276706ec",
+      "data_rows": 163644,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D07.part-001.csv",
+          "bytes": 24999950,
+          "sha256": "a37a62bfd6743f096e5e1b2a02a7a5264d2cf94b625a9042f8dedd212beaa3d0"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D07.part-002.csv",
+          "bytes": 2449337,
+          "sha256": "19cb7e619d6cd2f7e1967578f8983dfe05ed95b0a955763982a005e904f1e61c"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D08.csv",
+      "original_bytes": 37120638,
+      "original_sha256": "b935e0ab5ca333eff0f66bbb51727f48f27a829777fd60a17f778f59798b8471",
+      "data_rows": 221506,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D08.part-001.csv",
+          "bytes": 24999904,
+          "sha256": "35a2810b40270066b9a9141c4fce56891fc9c56fb0e9b3b3efff86b916516165"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D08.part-002.csv",
+          "bytes": 12120734,
+          "sha256": "8d63a13e090947155495a814cd229e1a14e0a0ee19102262c74034652751fab5"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D10.csv",
+      "original_bytes": 25654491,
+      "original_sha256": "b511eb596ed20c3a4d9f2ac643df7e29bdd5b928bc8cf143bff2bb663998c8f2",
+      "data_rows": 153598,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D10.part-001.csv",
+          "bytes": 24999985,
+          "sha256": "0e5e12c289e5a96f85e257b0f6d12065252ca0a8b3869b91bf6015d87f71b630"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D10.part-002.csv",
+          "bytes": 654506,
+          "sha256": "4e06ccb2dc790404ef7329e9211181044780ea15d935f47b0b54050ff5994d26"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Commercial_D13.csv",
+      "original_bytes": 29389201,
+      "original_sha256": "e0848812aa070e0bd177f6a409ba8b01f7050397dc73b17d1216d50a3309a24d",
+      "data_rows": 175988,
+      "parts": [
+        {
+          "name": "EV_Dataset_Commercial_D13.part-001.csv",
+          "bytes": 24999984,
+          "sha256": "3ae1db338c4b148d5cd8525c8ee756d8778437431cde8e45edfa192fc6575481"
+        },
+        {
+          "name": "EV_Dataset_Commercial_D13.part-002.csv",
+          "bytes": 4389217,
+          "sha256": "cc35fe1771035709fd2739209e040a15b87f4a7bf0a192d65fe4fa2c4010de07"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D01.csv",
+      "original_bytes": 39959694,
+      "original_sha256": "e7c2218f698358311b953831e320e6d63a5248ce258d67b0be34ecfe4873229c",
+      "data_rows": 218402,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D01.part-001.csv",
+          "bytes": 24999909,
+          "sha256": "5ef25d06c3b2e93ee674227735c2a6a90f897d4177db8c499adc1222e170df22"
+        },
+        {
+          "name": "EV_Dataset_Highway_D01.part-002.csv",
+          "bytes": 14959785,
+          "sha256": "3c7d50a17bbc29da1110bac9ef531a0626ee27eb3d503863f5f9de7405dfa8e3"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D02.csv",
+      "original_bytes": 47404927,
+      "original_sha256": "6f154295aad7cb29a7582703d1e91df547a45cd79a8a2d0e44b1cc43ed017337",
+      "data_rows": 259192,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D02.part-001.csv",
+          "bytes": 24999994,
+          "sha256": "b457fad9892d99d67badd980734c8e05ff484ffa68f11ed9253a129d0a6e4ece"
+        },
+        {
+          "name": "EV_Dataset_Highway_D02.part-002.csv",
+          "bytes": 22404933,
+          "sha256": "f044f39bb30c88814d30e3208552c6ed575ab5d137417ab766d540b1e4b065ed"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D03.csv",
+      "original_bytes": 35690808,
+      "original_sha256": "425ac1c7a142f653316d3af5495fda1e209b4fe5caf2a46d225be7832619eb8e",
+      "data_rows": 195138,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D03.part-001.csv",
+          "bytes": 24999901,
+          "sha256": "64550551d54338df520d96369666df20c13ffda5c419b70b4a9d5446d902328c"
+        },
+        {
+          "name": "EV_Dataset_Highway_D03.part-002.csv",
+          "bytes": 10690907,
+          "sha256": "b7756437c2fd460d8e941b8d6c796368348bfe75df3b9bf98fc648cbd72ead9e"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D04.csv",
+      "original_bytes": 42706690,
+      "original_sha256": "f33da7ba1107bd9b2d896231b28973e85a8122c5fd0ac95db7b9c51ef2e43653",
+      "data_rows": 232870,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D04.part-001.csv",
+          "bytes": 24999898,
+          "sha256": "a081359b6dc6c938951642ee0b1d0939a55ffc81ec654ed29f67884a894fc044"
+        },
+        {
+          "name": "EV_Dataset_Highway_D04.part-002.csv",
+          "bytes": 17706792,
+          "sha256": "4305b7aceea81016a1f8365456ff0b4c674d5410a75846b257977e99b720e45b"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D05.csv",
+      "original_bytes": 41613812,
+      "original_sha256": "7c8e9f5a475389e9d924b28ef1f25d3d61abeb306420c79ce392210198cde73f",
+      "data_rows": 226883,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D05.part-001.csv",
+          "bytes": 24999999,
+          "sha256": "99e57e4284532f5d5e9174b431637c58e20efb77ee900060d4499730b4948f8c"
+        },
+        {
+          "name": "EV_Dataset_Highway_D05.part-002.csv",
+          "bytes": 16613813,
+          "sha256": "468514065e045835f937b8d8821b06e71561463fb9d91add67f59b16b20b1c89"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D06.csv",
+      "original_bytes": 44879489,
+      "original_sha256": "f4b4be05107e96aed6c784f1d48c3f7be1b45a790fce1f29d1d216bfdf76608b",
+      "data_rows": 245143,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D06.part-001.csv",
+          "bytes": 24999886,
+          "sha256": "007e454e4faf305a41cc00a93ebc7e036a3085e3cb744fdd6d5682b3eaae952b"
+        },
+        {
+          "name": "EV_Dataset_Highway_D06.part-002.csv",
+          "bytes": 19879603,
+          "sha256": "444e87249ea76a47a5c21d5964c2bf1e0ff38f187d6a1b88f49fb55289609551"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D07.csv",
+      "original_bytes": 38238212,
+      "original_sha256": "dbad2d4ea97dc132c37caf80fd60db43fcc15c5e6977a498e81466f46792ad4b",
+      "data_rows": 209381,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D07.part-001.csv",
+          "bytes": 24999934,
+          "sha256": "58b4276085f8577bb27009bb6d196851c623e03febd9f46ce90e1e208de68564"
+        },
+        {
+          "name": "EV_Dataset_Highway_D07.part-002.csv",
+          "bytes": 13238278,
+          "sha256": "e705966160022303c2cfe18be3fd3780b8bb283ce00678be4ce2bf948a72fba7"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D08.csv",
+      "original_bytes": 42732156,
+      "original_sha256": "8341a49efc76fb0431c57b9b042d76670751ef1543d7aebf0cb3f9bf90c75c3c",
+      "data_rows": 235709,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D08.part-001.csv",
+          "bytes": 24999989,
+          "sha256": "f60dee99878ba940a6b1913e85212f471060bd08861d4476cc242c65f67da4bd"
+        },
+        {
+          "name": "EV_Dataset_Highway_D08.part-002.csv",
+          "bytes": 17732167,
+          "sha256": "04c2be3a32ebb37cb15daca1449d2f3cae4541a45a41d0eefd2b693350d0cf07"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D09.csv",
+      "original_bytes": 46683957,
+      "original_sha256": "1cec00ee746eed36aa7c76c6ba9b8b4197dcb657c22ef689e13eec75f608f2ea",
+      "data_rows": 254626,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D09.part-001.csv",
+          "bytes": 24999987,
+          "sha256": "f473421a56bcda5de0da208fa3e1efe3066893fc4e29bd33dbfe256c265c7c56"
+        },
+        {
+          "name": "EV_Dataset_Highway_D09.part-002.csv",
+          "bytes": 21683970,
+          "sha256": "251ac262bb0281b692bd1cb1e43ce2379d52fb72151075027950ad24fd714abe"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D10.csv",
+      "original_bytes": 45435824,
+      "original_sha256": "e57b78e0b0986bfb3066537360593f17216853b784f112d3bcdfbc069f0989df",
+      "data_rows": 247162,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D10.part-001.csv",
+          "bytes": 24999836,
+          "sha256": "059f260c5fa765457f98039e668603a9bdde0bb393d3b4f8389645a563cc2ae6"
+        },
+        {
+          "name": "EV_Dataset_Highway_D10.part-002.csv",
+          "bytes": 20435988,
+          "sha256": "bcbe89a815d72e5eb740e2bbb7b37eea19996e526e8915c71cacf01f963e1663"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D11.csv",
+      "original_bytes": 34264213,
+      "original_sha256": "ce30b96d8e1d4570100835faf2a7a22ea2100d9861d2b0ab2366cc1395ee9959",
+      "data_rows": 186139,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D11.part-001.csv",
+          "bytes": 24999874,
+          "sha256": "38420bb79293e519089390a57b9139d4ca7ba91f38a7e5cd9d14469188a5979f"
+        },
+        {
+          "name": "EV_Dataset_Highway_D11.part-002.csv",
+          "bytes": 9264339,
+          "sha256": "38e2b4ad4375c314074ff2c6191d6fda36fb4bdec067abecb5667752f8c197ee"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D12.csv",
+      "original_bytes": 40338450,
+      "original_sha256": "b3d6e9d6cd1e97be49801553e18a7332e5a118a418860babf4bb6e2072d28ffa",
+      "data_rows": 220153,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D12.part-001.csv",
+          "bytes": 24999992,
+          "sha256": "079da70effda4a37934691ca065e47cbad1d41ff6958a2869d38b0b0a6c02509"
+        },
+        {
+          "name": "EV_Dataset_Highway_D12.part-002.csv",
+          "bytes": 15338458,
+          "sha256": "a246787a58422c1dbd8ff0c82d6c68f3d4745b4a1ad98f2972a28a79000057bc"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D13.csv",
+      "original_bytes": 44215918,
+      "original_sha256": "bb981c30779adfed304d25c5b204d3df07f76677cc3a74aa1a27b21da2c03898",
+      "data_rows": 241469,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D13.part-001.csv",
+          "bytes": 24999903,
+          "sha256": "6432ae05ee1aa3a14b4130dbfd4e5146bc2f9c5e16140abc55a814f43ec12323"
+        },
+        {
+          "name": "EV_Dataset_Highway_D13.part-002.csv",
+          "bytes": 19216015,
+          "sha256": "dd81565214c892e8fcec9a3d837889b55912b4caf476c370f176a2ab94388bf4"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Highway_D14.csv",
+      "original_bytes": 46153519,
+      "original_sha256": "f4fcdedd44e86a90ce3105be2b273688068763b929fc47480895f1e767368579",
+      "data_rows": 250280,
+      "parts": [
+        {
+          "name": "EV_Dataset_Highway_D14.part-001.csv",
+          "bytes": 24999989,
+          "sha256": "065557d066fb772657e25bad3dd276bfb1d17989951159430db3a25c2a825fd0"
+        },
+        {
+          "name": "EV_Dataset_Highway_D14.part-002.csv",
+          "bytes": 21153530,
+          "sha256": "baffe5ee6d66ce89a62dbeb19a47fd7c25976ddf23891a52698f1ccab58afc96"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D01.csv",
+      "original_bytes": 26107725,
+      "original_sha256": "71518e216eaa04449fada7a12464248132a6e76104af48e62cf958992672f547",
+      "data_rows": 157607,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D01.part-001.csv",
+          "bytes": 24999948,
+          "sha256": "77147260947fa5831293c32520ab69444f560cf3531bddbf903cd1243cdbf942"
+        },
+        {
+          "name": "EV_Dataset_Office_D01.part-002.csv",
+          "bytes": 1107777,
+          "sha256": "d085be58bf304858e36bbe3af2872a0d683dbb10d6bee42dcf7e3a5e9dd609a4"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D02.csv",
+      "original_bytes": 38605780,
+      "original_sha256": "41913948300aba9d280a25d96f4905e386ed170ff021bfd4ba5b5463cd84d699",
+      "data_rows": 230910,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D02.part-001.csv",
+          "bytes": 24999855,
+          "sha256": "eeae6cd50370f65d65b5a06cf99182008d88d92da7a8263252eed98253cbcfcc"
+        },
+        {
+          "name": "EV_Dataset_Office_D02.part-002.csv",
+          "bytes": 13605925,
+          "sha256": "dfe3bb96c5ad7ac6ee4d4ca91c7f8436be98482639a6497bedef8c95edbb5b56"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D04.csv",
+      "original_bytes": 31981627,
+      "original_sha256": "085d8170472decd7b7ad7e0bba1d5a13fd168f99cbcbe564c58e363f0b5278b6",
+      "data_rows": 187313,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D04.part-001.csv",
+          "bytes": 24999950,
+          "sha256": "5b35841a968f3f7b8e43305cf53ffcda7258a4e5fb810072f52e4224ad9300d1"
+        },
+        {
+          "name": "EV_Dataset_Office_D04.part-002.csv",
+          "bytes": 6981677,
+          "sha256": "c6836d8de0e9206b04279ec953b0059627856a5055e615674619a32d32fa56c3"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D08.csv",
+      "original_bytes": 25007373,
+      "original_sha256": "7332421f914288fe8e9d2fa67c7add1e56645ee64795ccaf47addb43140a5803",
+      "data_rows": 144422,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D08.part-001.csv",
+          "bytes": 24999899,
+          "sha256": "33bf620027b6ad7ae14e771ce7f9bc25954271abd7f961dfa58f3dfd75bdf1d5"
+        },
+        {
+          "name": "EV_Dataset_Office_D08.part-002.csv",
+          "bytes": 7474,
+          "sha256": "cfbb687edade2b32b99b1b72f2d0a6fb768d429c9d74ce5bb442463fdd65f64b"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D10.csv",
+      "original_bytes": 37321474,
+      "original_sha256": "09a84dc8f6b7a70145f13617a05f768c0ab8a284273028cb3c095d0e0bfca79f",
+      "data_rows": 229962,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D10.part-001.csv",
+          "bytes": 24999999,
+          "sha256": "b91f84db2868b176105bf82f9cc55d16212d3fe22618f87f3297d327292ef582"
+        },
+        {
+          "name": "EV_Dataset_Office_D10.part-002.csv",
+          "bytes": 12321475,
+          "sha256": "38c8aca542730b768f7d5f0c760b55e2bf4e070102cb80ddd568b6234ca5fe47"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D12.csv",
+      "original_bytes": 34256327,
+      "original_sha256": "9dd191e0cba87ac35b12285bda8ce0e145331db774e8a5505a4a0b4dc0af006e",
+      "data_rows": 204775,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D12.part-001.csv",
+          "bytes": 24999909,
+          "sha256": "8b9909fb460ddb6ae5891a25c9fd3bfadf5be060153f2f259de212ed6095f057"
+        },
+        {
+          "name": "EV_Dataset_Office_D12.part-002.csv",
+          "bytes": 9256418,
+          "sha256": "e72d394ce1296919fb1f4f4291a1154ea476486f9f67f3593ac4a3bf1191b964"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D13.csv",
+      "original_bytes": 34721120,
+      "original_sha256": "1a231da379f35bc4db6ca4916a054b4c60092c8e9ff5b861c681c5883ddb4c56",
+      "data_rows": 214068,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D13.part-001.csv",
+          "bytes": 24999975,
+          "sha256": "8018b2e4541e3d8e199a62aa79a764e4a7e005637951017c1e39b2fc4f686959"
+        },
+        {
+          "name": "EV_Dataset_Office_D13.part-002.csv",
+          "bytes": 9721145,
+          "sha256": "d98f05f672b70a6f035837f956e243a9d9fca3219615c7db5aef9a87bc605ef6"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Office_D14.csv",
+      "original_bytes": 25898833,
+      "original_sha256": "eddfb92e042e7ab3cb80934c97983c7134c794cd40d7f7edc505d9fd85d3cc26",
+      "data_rows": 158553,
+      "parts": [
+        {
+          "name": "EV_Dataset_Office_D14.part-001.csv",
+          "bytes": 24999875,
+          "sha256": "d8782530ef7256980ae211f0e8e77f5c58f1774608705f84a84bca38093db498"
+        },
+        {
+          "name": "EV_Dataset_Office_D14.part-002.csv",
+          "bytes": 898958,
+          "sha256": "561581d38bf2dfcb1c4641bf692117e17b8483b917140156d5f19d2cbf63033b"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D01.csv",
+      "original_bytes": 36165714,
+      "original_sha256": "0e7cff4d1b0d054a1e50b9d62324fc932d5380ee4513cdab9fb9cf8a56c1a866",
+      "data_rows": 216670,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D01.part-001.csv",
+          "bytes": 24999877,
+          "sha256": "9eb1d9e9d476f449cb7f64114d2ed07442610f8680b4e6ea39f61b9b365e811d"
+        },
+        {
+          "name": "EV_Dataset_Residential_D01.part-002.csv",
+          "bytes": 11165837,
+          "sha256": "07aef15a5c5e2628c7be739abe5c3cc7aebfeffff7ce5a0cdf9addab419dc7e6"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D02.csv",
+      "original_bytes": 35378198,
+      "original_sha256": "4f73802ef57de52502f9dc640ba1411293bf156d6580d3b537d6a998de658f84",
+      "data_rows": 207879,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D02.part-001.csv",
+          "bytes": 24999890,
+          "sha256": "87aa1e45799ac5b037e9955223d2c7b73ad5c20d91a837ea61816364daa08bc9"
+        },
+        {
+          "name": "EV_Dataset_Residential_D02.part-002.csv",
+          "bytes": 10378308,
+          "sha256": "77befd44af148b6757a38a55bfef043ba043bf72349280990ef484bbcddc4a98"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D03.csv",
+      "original_bytes": 48136320,
+      "original_sha256": "8817f2b096bf5ba35be616ee1a7b8d32825009391997d9ce8bad971a8d9aae93",
+      "data_rows": 293920,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D03.part-001.csv",
+          "bytes": 24999919,
+          "sha256": "d14e28362c83ac69025c9d194bd32e3c143b39f6322f2b5659fbc8c94cc92816"
+        },
+        {
+          "name": "EV_Dataset_Residential_D03.part-002.csv",
+          "bytes": 23136401,
+          "sha256": "523a77956040387a8b267daf01e10ad4a8e9da20bcf4df9fc2cc3b5e939a934b"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D04.csv",
+      "original_bytes": 48256385,
+      "original_sha256": "8a2846e7afcc492928834af165a86f60bca71571aa2ceae72afc2b9450c1df4c",
+      "data_rows": 293249,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D04.part-001.csv",
+          "bytes": 24999841,
+          "sha256": "5151a8da30974eadda97b3806efa0dd5f448b616ef9c2f29d1bcff6f5d83e168"
+        },
+        {
+          "name": "EV_Dataset_Residential_D04.part-002.csv",
+          "bytes": 23256544,
+          "sha256": "e083c351d7a409ff5fe9003d847aa87b2e0979d29c3b6a5501ad12af277a7361"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D05.csv",
+      "original_bytes": 45943259,
+      "original_sha256": "dbd92f30a87996e48f22f9c1705ab295d57ff1a46535f6d4bf968dd3269dcd40",
+      "data_rows": 280996,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D05.part-001.csv",
+          "bytes": 24999876,
+          "sha256": "9bc0ebe5f699ea8591da9bd9107caabac153cffb2c8ff3e3e845faa41f0dc4f5"
+        },
+        {
+          "name": "EV_Dataset_Residential_D05.part-002.csv",
+          "bytes": 20943383,
+          "sha256": "83bbd394c8edbdef93295b8d1baaa0c523924a910bfe2c11eb88a9655d67da53"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D06.csv",
+      "original_bytes": 48045420,
+      "original_sha256": "5e2b61f41cae90e0d94d5d6427ec8d07b20a2ee531b5e90ec3f68a80aff7abec",
+      "data_rows": 284986,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D06.part-001.csv",
+          "bytes": 24999984,
+          "sha256": "ec41ba654f937d7ab7e9737118b278833aba1bc5f9d0a00f729d7d7b54a63104"
+        },
+        {
+          "name": "EV_Dataset_Residential_D06.part-002.csv",
+          "bytes": 23045436,
+          "sha256": "619bc1f7de02804c9f8511ca85bef02f0f9c8c0df3d6a2fae280611f8d4e5e79"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D07.csv",
+      "original_bytes": 34255120,
+      "original_sha256": "898fb20486f45c0ac8f1392fdce6936ee6c15cd91b8449bc69f8cdcb5fef4a3a",
+      "data_rows": 208151,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D07.part-001.csv",
+          "bytes": 24999875,
+          "sha256": "f7f99f7c0b1cf691c0299b8245a9ca354f93a172052acb559f2b3a834aa950f6"
+        },
+        {
+          "name": "EV_Dataset_Residential_D07.part-002.csv",
+          "bytes": 9255245,
+          "sha256": "701c12f930e0e3c41f5e2687688d506aef93eab473f2e6f5405d7688d5e7e3c9"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D08.csv",
+      "original_bytes": 54806697,
+      "original_sha256": "95695a58f3f5d9ba29dcbaae9e6fd4efd90df05cfcb8800f13a9b9a37d6e027a",
+      "data_rows": 328900,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D08.part-001.csv",
+          "bytes": 24999916,
+          "sha256": "e2a681e6de9c91201e24b18ccdb4a5575f2dcd2ed81f7a2bfef6c61da1c154d6"
+        },
+        {
+          "name": "EV_Dataset_Residential_D08.part-002.csv",
+          "bytes": 24999883,
+          "sha256": "1c7452a954635f1bb65fecf5db5247272e2931ffad71d6e89662c15ee429fc99"
+        },
+        {
+          "name": "EV_Dataset_Residential_D08.part-003.csv",
+          "bytes": 4806898,
+          "sha256": "467728b8e0a35a23c00d11e2556cd85e7787891912723e8779fbe1e73ff4f80d"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D09.csv",
+      "original_bytes": 40164077,
+      "original_sha256": "4c9afd70ae1feffa1f797f054ea1e855dd58c7aac0674977e3df6ff2feefa055",
+      "data_rows": 244442,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D09.part-001.csv",
+          "bytes": 24999875,
+          "sha256": "a762afb656ac8ed1d3fc4450969908534dae0a442a39842d16ebe2d5b2ea2f70"
+        },
+        {
+          "name": "EV_Dataset_Residential_D09.part-002.csv",
+          "bytes": 15164202,
+          "sha256": "3d7391955615e3ef9dd43c1bc5d82a322414345a48b1174c8069237a1b5b90bd"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D10.csv",
+      "original_bytes": 35600146,
+      "original_sha256": "f3a6c4255fe52bbde5103b57041f26e03dc5983f3f0b19023880ec44c7ec726d",
+      "data_rows": 218057,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D10.part-001.csv",
+          "bytes": 24999893,
+          "sha256": "745c55ab25997b0ca621b4ab4965a4a16c26dc09a1bfaf4e2f4f0973a9442bbf"
+        },
+        {
+          "name": "EV_Dataset_Residential_D10.part-002.csv",
+          "bytes": 10600253,
+          "sha256": "ed51438f540a3fcfe44383632d48524c5c137c2368807ffa37e342852ca734d6"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D11.csv",
+      "original_bytes": 38070259,
+      "original_sha256": "07567b85ee32b27b9addeb0931c174cb9cd148ec6c066b697498e57c21ea4ee0",
+      "data_rows": 221869,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D11.part-001.csv",
+          "bytes": 24999964,
+          "sha256": "87e32918735fb9aa38d2aed7baccb307fb6b54f52af1b5dc03aa62b6838008a2"
+        },
+        {
+          "name": "EV_Dataset_Residential_D11.part-002.csv",
+          "bytes": 13070295,
+          "sha256": "4c42bd35f1a244a95f17ba878dae833f16d5a0daab8891d901e37cfff6dd3a62"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D12.csv",
+      "original_bytes": 63824394,
+      "original_sha256": "424e2fbd1860404ff3b56b14298641fda6d02e0dccb3bb86558c6da544d739d6",
+      "data_rows": 381609,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D12.part-001.csv",
+          "bytes": 24999953,
+          "sha256": "356d0aec6f6611a9a546ca11c5992272df32e8dfcb23bbe66a9818cb3ba63421"
+        },
+        {
+          "name": "EV_Dataset_Residential_D12.part-002.csv",
+          "bytes": 24999863,
+          "sha256": "31f8bcf2746c29cccdf639f41a759663096aebd22db11710e6961de565b78465"
+        },
+        {
+          "name": "EV_Dataset_Residential_D12.part-003.csv",
+          "bytes": 13824578,
+          "sha256": "23d7520a717534e6246528791a4bd8714a6ed98bbcb0a260cd8323d591ff0b73"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D13.csv",
+      "original_bytes": 29853097,
+      "original_sha256": "180b66991f79c1506daeb9c143af2076c003fe3b825bd9d80918d521c0ec3816",
+      "data_rows": 185507,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D13.part-001.csv",
+          "bytes": 24999860,
+          "sha256": "bc2cf2f36f0d02b0e6635e25224036ff017ae14f19470af630e75164ebc1faac"
+        },
+        {
+          "name": "EV_Dataset_Residential_D13.part-002.csv",
+          "bytes": 4853237,
+          "sha256": "63d6e003e02f4052a285ac34427bab29c3d072c221516ad9b545d7deec4b600f"
+        }
+      ]
+    },
+    {
+      "original": "EV_Dataset_Residential_D14.csv",
+      "original_bytes": 28477768,
+      "original_sha256": "a631fce8a9ed52e330d83b7e72bb0836d44915d63d5201bdc89b00596fbaf05e",
+      "data_rows": 173317,
+      "parts": [
+        {
+          "name": "EV_Dataset_Residential_D14.part-001.csv",
+          "bytes": 24999965,
+          "sha256": "2405e8d1c31d45b8cb34fa7259fb3c0bded8bd471736a459aca53147597eb533"
+        },
+        {
+          "name": "EV_Dataset_Residential_D14.part-002.csv",
+          "bytes": 3477803,
+          "sha256": "ac578e22b77f1d0629527d943a62a25852e2f20c0ab8ba92b19032b8edd95705"
+        }
+      ]
+    }
+  ]
+}
