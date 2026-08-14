@@ -106,6 +106,47 @@ def _matrix(path: Path, *, first_column: bool = True) -> tuple[np.ndarray, list[
     return np.asarray(values, dtype=np.float32), [str(value) for value in ids], timestamps
 
 
+def _matrix_rows(path: Path, station_ids: Sequence[str]) -> np.ndarray:
+    """Read a headerless CSV shard using the station IDs from its first shard."""
+    values: list[list[float]] = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.reader(handle)
+        for row in reader:
+            if not row:
+                continue
+            cells = row[1:]
+            values.append([_parse_float(cells[index] if index < len(cells) else None) for index in range(len(station_ids))])
+    if not values:
+        raise ValueError(f"dataset shard has no data rows: {path}")
+    return np.asarray(values, dtype=np.float32)
+
+
+def _sharded_matrix(root: Path, name: str) -> tuple[np.ndarray, list[str]] | None:
+    """Load a row-preserving ``name.part-NNN.csv`` shard set, if present.
+
+    The first shard contains the original header and subsequent shards contain
+    data rows only. Concatenating the shard bytes in numeric order reproduces
+    the original CSV exactly, while the loader keeps the original matrix API.
+    """
+    source = Path(name)
+    suffix = source.suffix or ".csv"
+    pattern = f"{source.stem}.part-*.{suffix.lstrip('.')}"
+    parts = sorted(
+        root.glob(pattern),
+        key=lambda path: int(path.name.rsplit(".part-", 1)[1].rsplit(".", 1)[0]),
+    )
+    if not parts:
+        return None
+    expected_names = [f"{source.stem}.part-{index:03d}{suffix}" for index in range(1, len(parts) + 1)]
+    actual_names = [part.name for part in parts]
+    if actual_names != expected_names:
+        raise ValueError(f"dataset shards for {name} must be contiguous: {actual_names}")
+    first, station_ids, _ = _matrix(parts[0])
+    values = [first]
+    values.extend(_matrix_rows(part, station_ids) for part in parts[1:])
+    return np.concatenate(values, axis=0), station_ids
+
+
 def _static(path: Path, station_ids: Sequence[str]) -> np.ndarray:
     result = np.zeros((len(station_ids), len(STATIC_FEATURE_NAMES)), dtype=np.float32)
     if not path.exists():
@@ -191,6 +232,12 @@ def _aligned_matrix(root: Path, names: Iterable[str], reference: np.ndarray, sta
             if ids != station_ids:
                 raise ValueError(f"station IDs differ between occupancy.csv and {name}")
             return value[:reference.shape[0]], name
+        sharded = _sharded_matrix(root, name)
+        if sharded is not None:
+            value, ids = sharded
+            if ids != station_ids:
+                raise ValueError(f"station IDs differ between occupancy.csv and {name} shards")
+            return value[:reference.shape[0]], f"{name} shards"
     return np.zeros_like(reference), "derived_zero"
 
 

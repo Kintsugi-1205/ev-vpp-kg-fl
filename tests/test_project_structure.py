@@ -22,3 +22,10 @@ def test_runtime_outputs_are_confined_to_artifact_root() -> None:
     assert config.checkpoint_root.is_relative_to(ARTIFACT_ROOT)
     with pytest.raises(ValueError):
         assert_internal_path(Path(__file__).resolve().parents[1] / "archive")
+
+
+def test_dataset_files_stay_below_git_single_file_limit() -> None:
+    repository_root = Path(__file__).resolve().parents[1]
+    dataset_root = repository_root / "datasets"
+    oversized = [path for path in dataset_root.rglob("*") if path.is_file() and path.stat().st_size > 100_000_000]
+    assert not oversized, f"dataset files exceed 100 MB: {oversized}"

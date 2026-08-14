@@ -1,0 +1,63 @@
+{
+  "schema_version": "dataset-shards-1",
+  "dataset": "UrbanEVST-EVCDP-v2",
+  "shard_limit_bytes": 94371840,
+  "header_in_first_part_only": true,
+  "byte_reassembly": "concatenate parts in listed order",
+  "files": [
+    {
+      "original": "volume.csv",
+      "original_bytes": 168392829,
+      "original_sha256": "994a1746f8200b22b79d1730c069d14c66c16fb992ff60298182520118b7d812",
+      "data_rows": 8760,
+      "parts": [
+        {
+          "name": "volume.part-001.csv",
+          "bytes": 94354928,
+          "sha256": "1e27a7ccadc14137beb069682bd66d2cf8f08b0901cc03e4e9968ae97af05ed8"
+        },
+        {
+          "name": "volume.part-002.csv",
+          "bytes": 74037901,
+          "sha256": "6a01635a69d595b676a80a4b9bf8e90ed9748b7bc88e76bee7eab870aca9cccd"
+        }
+      ]
+    },
+    {
+      "original": "duration.csv",
+      "original_bytes": 162256094,
+      "original_sha256": "ea5e447c2524b5155d2ed7a1d2353fd44f883295f9d246856e0f97e1cbd7b0a4",
+      "data_rows": 8760,
+      "parts": [
+        {
+          "name": "duration.part-001.csv",
+          "bytes": 94364266,
+          "sha256": "a05bea05398187fdd4ad2526a39f347427282d1807265d77409af866102611b6"
+        },
+        {
+          "name": "duration.part-002.csv",
+          "bytes": 67891828,
+          "sha256": "660ea530be3cbea801e5624e5d77e65fcec966d5b6bd59fdf373ead62a8190a1"
+        }
+      ]
+    },
+    {
+      "original": "s_price.csv",
+      "original_bytes": 111713409,
+      "original_sha256": "68bea39f564e2a53d7c87777fda07696ab6ced29dc9525d5ea852ef39d754946",
+      "data_rows": 8760,
+      "parts": [
+        {
+          "name": "s_price.part-001.csv",
+          "bytes": 94363169,
+          "sha256": "e4906dd0a2d3c7daebef60daedc36cf14fd78a7b1e1731854a7b596a34d02110"
+        },
+        {
+          "name": "s_price.part-002.csv",
+          "bytes": 17350240,
+          "sha256": "c151e4d84f2db0a36bdc0ffe78d32aaa891be1f2dd89dc1b676bd2e08ab09eab"
+        }
+      ]
+    }
+  ]
+}
