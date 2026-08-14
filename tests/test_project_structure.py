@@ -29,3 +29,5 @@ def test_dataset_files_stay_below_git_single_file_limit() -> None:
     dataset_root = repository_root / "datasets"
     oversized = [path for path in dataset_root.rglob("*") if path.is_file() and path.stat().st_size > 100_000_000]
     assert not oversized, f"dataset files exceed 100 MB: {oversized}"
+    oversized_shards = [path for path in dataset_root.rglob("*.part-*.csv") if path.stat().st_size > 50_000_000]
+    assert not oversized_shards, f"dataset shards exceed 50,000,000 bytes: {oversized_shards}"
