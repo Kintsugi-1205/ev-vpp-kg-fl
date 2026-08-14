@@ -1,0 +1,19 @@
+/.venv/
+/.idea/
+/.pytest_cache/
+/.pytest-tmp*/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Rebuildable data and runtime artifacts
+/datasets/derived/
+/artifacts/models/.work/
+/artifacts/**/*.tmp
+/artifacts/**/*.smoke.*
+/artifacts/kgv4/runs/
+/artifacts/kgv4/checkpoints/
+/artifacts/kgv4/**/*.tmp
+/artifacts/kgv4/**/*.smoke.*
+/archive/kgv3/artifacts/**/*.tmp
+/archive/kgv3/legacy_visuals/

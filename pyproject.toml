@@ -3,24 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ev-vpp"
-version = "0.1.0"
-description = "EV-VPP federated governance, KG learning, carbon accounting, and dispatch demo."
+name = "ev-vpp-kgv4"
+version = "4.0.0"
+description = "Standalone KGv4 EV-VPP KG, ST-GNN, Adapter and ADP-VFL runtime."
 requires-python = ">=3.10"
 dependencies = [
   "numpy",
   "pandas",
-  "scikit-learn",
-  "torch",
+  "torch>=2.0",
+  "cryptography>=41",
+  "pyyaml>=6",
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[project.optional-dependencies]
+test = ["pytest>=7"]
+service = ["grpcio>=1.60", "protobuf>=5"]
 
-[tool.setuptools.package-data]
-"ev_vpp.governance" = ["assets/*.js"]
-"ev_vpp.kg" = ["assets/rules/*.csv", "assets/policy/*.json", "assets/*.json"]
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vpp_kg*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
 testpaths = ["tests"]
+norecursedirs = ["archive", "artifacts", "datasets", ".venv"]

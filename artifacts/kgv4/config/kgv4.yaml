@@ -1,0 +1,36 @@
+graph:
+  artifact_id: legacy-grid-kg
+  backend: rgcn
+  graph_hidden_dim: 128
+  canonical_dim: 64
+
+temporal:
+  backend: transformer
+  layers: 2
+  heads: 4
+  dropout: 0.1
+  causal: true
+
+federation:
+  transport: grpc
+  quorum: 3
+  rounds: 10
+  local_steps: 8
+  epsilon: 8.0
+  delta: 0.00001
+
+security:
+  mtls: true
+  key_provider: file
+  raw_feature_egress: false
+
+training:
+  hidden_dim: 64
+  window: 24
+  horizon: 6
+  stride: 4
+  batch_size: 64
+  epochs: 80
+  patience: 12
+  learning_rate: 0.001
+  weight_decay: 0.00001

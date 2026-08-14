@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" role="img" aria-labelledby="title desc">
+  <title id="title">车-网-碳任务中的 Adapter 与 VFL</title>
+  <desc id="desc">左侧展示通用知识图谱表示经过 Adapter 适配后用于新站点、新关系和新场景预测，右侧展示多方特征经过本地编码、隐私处理和安全聚合后用于联合预测。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#335c81"/>
+    </marker>
+    <style>
+      .title { font: 700 30px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #19324d; }
+      .panel-title { font: 700 24px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #19324d; }
+      .label { font: 500 22px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #19324d; }
+      .small { font: 400 18px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #486581; }
+      .box { fill: #f7fbff; stroke: #6b9ac4; stroke-width: 2; }
+      .accent { fill: #e8f2fb; stroke: #3f78a5; stroke-width: 2; }
+      .privacy { fill: #f4eee2; stroke: #b78b42; stroke-width: 2; }
+      .result { fill: #e9f5ee; stroke: #4b8c69; stroke-width: 2; }
+      .arrow { stroke: #335c81; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .divider { stroke: #d5e1eb; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="780" fill="#ffffff"/>
+  <text x="700" y="54" text-anchor="middle" class="title">车-网-碳任务中的 Adapter 与 VFL</text>
+  <line x1="700" y1="82" x2="700" y2="720" class="divider"/>
+
+  <text x="350" y="112" text-anchor="middle" class="panel-title">Adapter：让通用模型适应局部变化</text>
+  <rect x="55" y="145" width="590" height="505" rx="18" fill="#f9fcff" stroke="#b8d1e4" stroke-width="2"/>
+  <rect x="105" y="190" width="490" height="82" rx="12" class="accent"/>
+  <text x="350" y="225" text-anchor="middle" class="label">通用 KG 表示</text>
+  <text x="350" y="254" text-anchor="middle" class="small">拓扑、实体、关系和历史规律</text>
+
+  <rect x="105" y="315" width="490" height="82" rx="12" class="box"/>
+  <text x="350" y="350" text-anchor="middle" class="label">站点 / 关系 / 参与方局部信息</text>
+  <text x="350" y="379" text-anchor="middle" class="small">新站点、少样本关系、数据分布变化</text>
+
+  <path d="M 350 272 L 350 310" class="arrow"/>
+  <path d="M 350 397 L 350 435" class="arrow"/>
+  <rect x="105" y="440" width="490" height="82" rx="12" class="privacy"/>
+  <text x="350" y="475" text-anchor="middle" class="label">Adapter 轻量调整</text>
+  <text x="350" y="504" text-anchor="middle" class="small">冻结主干，更新少量局部参数</text>
+
+  <rect x="105" y="565" width="490" height="62" rx="12" class="result"/>
+  <text x="350" y="604" text-anchor="middle" class="label">新站点 / 新关系 / 新场景预测</text>
+  <path d="M 350 522 L 350 560" class="arrow"/>
+
+  <text x="105" y="686" class="small">核心收益：少量数据也能快速适配，减少全量重训和过拟合。</text>
+
+  <text x="1050" y="112" text-anchor="middle" class="panel-title">VFL：让数据不出域也能联合建模</text>
+  <rect x="755" y="145" width="590" height="505" rx="18" fill="#fffdf9" stroke="#e2c98f" stroke-width="2"/>
+  <rect x="790" y="180" width="240" height="70" rx="12" class="box"/>
+  <text x="910" y="210" text-anchor="middle" class="label">充电平台</text>
+  <text x="910" y="236" text-anchor="middle" class="small">occupancy / volume</text>
+  <rect x="1070" y="180" width="240" height="70" rx="12" class="box"/>
+  <text x="1190" y="210" text-anchor="middle" class="label">电网主体</text>
+  <text x="1190" y="236" text-anchor="middle" class="small">price / 拓扑</text>
+  <rect x="790" y="275" width="240" height="70" rx="12" class="box"/>
+  <text x="910" y="305" text-anchor="middle" class="label">VPP 主体</text>
+  <text x="910" y="331" text-anchor="middle" class="small">调度状态 / 时间</text>
+  <rect x="1070" y="275" width="240" height="70" rx="12" class="box"/>
+  <text x="1190" y="305" text-anchor="middle" class="label">碳主体</text>
+  <text x="1190" y="331" text-anchor="middle" class="small">碳因子 / 核算</text>
+
+  <path d="M 910 350 L 910 382 L 1050 382 L 1050 405" class="arrow"/>
+  <path d="M 1190 350 L 1190 382 L 1050 382 L 1050 405" class="arrow"/>
+  <rect x="865" y="405" width="370" height="70" rx="12" class="accent"/>
+  <text x="1050" y="435" text-anchor="middle" class="label">PartyAdapter 本地编码</text>
+  <text x="1050" y="461" text-anchor="middle" class="small">各方特征映射到共同隐空间</text>
+  <path d="M 1050 475 L 1050 515" class="arrow"/>
+  <rect x="865" y="520" width="370" height="70" rx="12" class="privacy"/>
+  <text x="1050" y="550" text-anchor="middle" class="label">差分隐私 + 掩码 + 签名</text>
+  <text x="1050" y="576" text-anchor="middle" class="small">不上传原始特征，记录隐私预算</text>
+  <path d="M 1050 590 L 1050 630" class="arrow"/>
+  <rect x="865" y="635" width="370" height="70" rx="12" class="result"/>
+  <text x="1050" y="665" text-anchor="middle" class="label">安全聚合 -> 联合预测</text>
+  <text x="1050" y="691" text-anchor="middle" class="small">当前代码：本地多方协议仿真</text>
+</svg>

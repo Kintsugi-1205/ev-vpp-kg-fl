@@ -1,0 +1,1 @@
+{"event_time":"2026-08-06T12:01:00+08:00","received_at":"2026-08-06T12:02:00+08:00","spatial_scope":{"level":"GridNode","id":"sample-grid-1"},"subject_id":"sample-grid-1","quality_level":"estimated","privacy_level":"institutional","actual_load_kw":120.0,"forecast_load_kw":116.0,"renewable_actual_kw":35.0,"renewable_forecast_kw":38.0,"equipment_available":true}

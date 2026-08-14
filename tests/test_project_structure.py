@@ -1,0 +1,24 @@
+from pathlib import Path
+
+import pytest
+
+from vpp_kg.config import ARTIFACT_ROOT, DATASET_ROOT, RuntimeConfig, assert_internal_path
+
+
+def test_active_runtime_lives_in_vpp_kg_and_artifacts_are_external() -> None:
+    repository_root = Path(__file__).resolve().parents[1]
+    assert (repository_root / "vpp_kg").is_dir()
+    assert not (repository_root / "KGv4").exists()
+    assert ARTIFACT_ROOT == repository_root / "artifacts" / "kgv4"
+
+
+def test_runtime_outputs_are_confined_to_artifact_root() -> None:
+    config = RuntimeConfig(
+        dataset_root=DATASET_ROOT,
+        output_root=ARTIFACT_ROOT / "runs" / "structure-test",
+        checkpoint_root=ARTIFACT_ROOT / "checkpoints" / "structure-test",
+    )
+    assert config.output_root.is_relative_to(ARTIFACT_ROOT)
+    assert config.checkpoint_root.is_relative_to(ARTIFACT_ROOT)
+    with pytest.raises(ValueError):
+        assert_internal_path(Path(__file__).resolve().parents[1] / "archive")

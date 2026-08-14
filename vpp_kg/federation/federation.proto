@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package kgv4.federation;
+
+message JsonEnvelope { bytes payload = 1; }
+
+service FederationCoordinator {
+  rpc RegisterParty(JsonEnvelope) returns (JsonEnvelope);
+  rpc GetTaskSpec(JsonEnvelope) returns (JsonEnvelope);
+  rpc GetGraphManifest(JsonEnvelope) returns (JsonEnvelope);
+  rpc StartRound(JsonEnvelope) returns (JsonEnvelope);
+  rpc UploadMaskedUpdate(JsonEnvelope) returns (JsonEnvelope);
+  rpc GetRoundStatus(JsonEnvelope) returns (JsonEnvelope);
+  rpc CommitRound(JsonEnvelope) returns (JsonEnvelope);
+  rpc DownloadAggregatedModel(JsonEnvelope) returns (JsonEnvelope);
+  rpc Heartbeat(JsonEnvelope) returns (JsonEnvelope);
+}

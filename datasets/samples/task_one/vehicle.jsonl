@@ -1,0 +1,1 @@
+{"event_time":"2026-08-06T12:02:00+08:00","received_at":"2026-08-06T12:03:00+08:00","spatial_scope":{"level":"GridNode","id":"sample-grid-1"},"subject_id":"sample-vehicle-hash","quality_level":"estimated","privacy_level":"sensitive","soc_percent":55.0,"charge_power_kw":42.0,"speed_kmh":0.0,"grid_id":"sample-grid-1","v2g_authorized":true}
