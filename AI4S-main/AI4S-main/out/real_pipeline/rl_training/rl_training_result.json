@@ -1,0 +1,22 @@
+{
+  "n_episodes": 300,
+  "n_seeds": 5,
+  "algorithms": [
+    "CEM",
+    "PPO",
+    "SAC"
+  ],
+  "baseline_mean_reward": 5.379,
+  "cem_mean_reward": 15.0207,
+  "ppo_mean_reward": 18.657,
+  "sac_mean_reward": 18.6625,
+  "best_reward": 18.6625,
+  "improvement_pct": 246.9536,
+  "p_value": 0.0,
+  "target_improvement": 20.0,
+  "target_p_value": 0.01,
+  "cem_std": 3.2166,
+  "ppo_std": 0.7915,
+  "sac_std": 0.79,
+  "status": "PASS"
+}

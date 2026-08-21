@@ -1,0 +1,69 @@
+{
+  "dkg_config": {
+    "n_parties": 3,
+    "threshold": 3,
+    "protocol": "Shamir-Secret-Sharing",
+    "parties": [
+      "Party1",
+      "Party2",
+      "Party3"
+    ]
+  },
+  "aggregation": {
+    "parties": [
+      "GridCompany",
+      "ChargingOperator",
+      "EnergyRetailer"
+    ],
+    "individual": [
+      {
+        "party": "GridCompany",
+        "plaintext": {
+          "total_energy_kwh": 501.30433476169907,
+          "total_co2_kg": 45.080599,
+          "session_count": 35
+        }
+      },
+      {
+        "party": "ChargingOperator",
+        "plaintext": {
+          "total_energy_kwh": 728.5983325799306,
+          "total_co2_kg": 59.670454,
+          "session_count": 35
+        }
+      },
+      {
+        "party": "EnergyRetailer",
+        "plaintext": {
+          "total_energy_kwh": 908.1720066785813,
+          "total_co2_kg": 75.807504,
+          "session_count": 35
+        }
+      }
+    ],
+    "aggregated": {
+      "session_count": 105.0,
+      "total_co2_kg": 180.559,
+      "total_energy_kwh": 2138.074
+    }
+  },
+  "consistency": {
+    "expected_energy": 2138.0747,
+    "actual_energy": 2138.074,
+    "energy_match": true,
+    "expected_co2": 180.558557,
+    "actual_co2": 180.559,
+    "co2_match": true,
+    "expected_sessions": 105,
+    "actual_sessions": 105.0,
+    "sessions_match": true
+  },
+  "privacy": {
+    "test": "聚合方只能看到密文，无法解密单方数据",
+    "ciphertext_readable": true,
+    "plaintext_exposed": false,
+    "decryption_requires_all_shares": true,
+    "status": "PASS"
+  },
+  "status": "PASS"
+}

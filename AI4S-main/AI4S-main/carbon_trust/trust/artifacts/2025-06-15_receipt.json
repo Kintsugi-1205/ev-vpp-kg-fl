@@ -1,0 +1,43 @@
+{
+  "receipt_id": "f5e10727349b6c76",
+  "accounting_date": "2025-06-15",
+  "input_manifest_hash": "e6eceeb809a4614b928fbef93c4d4916d3f845abefa21e2cb6347d2bb1503bd0",
+  "config_hash": "4807a0a30f1579a7905bbb68125d1473c3dea7af0b381d699fff7e4aa423d82a",
+  "calc_version": "",
+  "parameters_snapshot": {
+    "Total_GWh": 80.9,
+    "Coal_GWh": 77.1,
+    "Wind_GWh": 2.9,
+    "Solar_GWh": 0.9
+  },
+  "result_summary": {
+    "Office": {
+      "total_energy_kwh": 547.6718216685075,
+      "total_carbon_kg": 362.5260098889205,
+      "avg_intensity_g_kwh": 661.9402268761396
+    },
+    "Residential": {
+      "total_energy_kwh": 488.73009532395224,
+      "total_carbon_kg": 320.7628398572343,
+      "avg_intensity_g_kwh": 656.3189844992426
+    },
+    "Commercial": {
+      "total_energy_kwh": 1179.061087922499,
+      "total_carbon_kg": 711.4811345317987,
+      "avg_intensity_g_kwh": 603.4302563452635
+    },
+    "Highway": {
+      "total_energy_kwh": 7129.221998348819,
+      "total_carbon_kg": 4291.646762291879,
+      "avg_intensity_g_kwh": 601.9796779067697
+    }
+  },
+  "intermediate_checkpoints": [
+    {
+      "step_name": "cef_curve_generation",
+      "input_hash": "3f466b6a0475081b13538a30c4543abc5bfecc1493b883e0b4b99cbb03fb5cae",
+      "output_hash": "1d883c56826a3aa210f6af237b4565a03193b8444170b0e86dd4162d7d51f1f4"
+    }
+  ],
+  "result_hash": ""
+}

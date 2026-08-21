@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碳效仪表盘 · VPP-EV LCA</title>
+  <style>
+    :root {
+      --bg: oklch(16% 0.02 265);
+      --bg-elev: oklch(21% 0.025 265);
+      --bg-elev-2: oklch(25% 0.03 265);
+      --line: oklch(32% 0.03 265);
+      --text: oklch(96% 0.01 265);
+      --text-dim: oklch(72% 0.02 265);
+      --text-faint: oklch(58% 0.02 265);
+      --green: oklch(78% 0.17 155);
+      --green-soft: oklch(78% 0.17 155 / 0.14);
+      --amber: oklch(82% 0.15 75);
+      --rose: oklch(72% 0.17 18);
+      --violet: oklch(72% 0.16 290);
+      --cyan: oklch(80% 0.13 210);
+
+      --grade-a: var(--green);
+      --grade-b: var(--amber);
+      --grade-c: var(--rose);
+
+      --r-lg: 20px;
+      --r-md: 14px;
+      --space: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 85% -10%, oklch(30% 0.06 265 / 0.5), transparent 60%),
+        radial-gradient(900px 500px at 5% 110%, oklch(30% 0.08 155 / 0.25), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell { max-width: 1200px; margin: 0 auto; padding: var(--space); }
+
+    /* ---- Header ---- */
+    header.masthead {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(2rem, 1.2rem + 3.5vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      margin-top: 0.35rem;
+    }
+    h1 .thin { color: var(--text-faint); font-weight: 300; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      background: var(--bg-elev); border: 1px solid var(--line);
+      padding: 0.5rem 0.9rem; border-radius: 999px;
+      font-size: 0.85rem; color: var(--text-dim);
+    }
+    .user-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+    /* ---- Bento grid ---- */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: clamp(0.8rem, 0.4rem + 1vw, 1.2rem);
+      margin-top: var(--space);
+    }
+    .card {
+      background: linear-gradient(160deg, var(--bg-elev), var(--bg-elev-2));
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: clamp(1.1rem, 0.8rem + 1vw, 1.6rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .card h2 {
+      font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--text-faint); font-weight: 600; margin-bottom: 1rem;
+    }
+
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    /* ---- Stat cards ---- */
+    .stat .value {
+      font-size: clamp(2rem, 1.4rem + 2.2vw, 3.1rem);
+      font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .unit { font-size: 0.95rem; color: var(--text-faint); font-weight: 400; margin-left: 0.35rem; }
+    .stat .sub { color: var(--text-dim); font-size: 0.85rem; margin-top: 0.5rem; }
+    .accent-green .value { color: var(--green); }
+    .accent-cyan .value { color: var(--cyan); }
+    .accent-violet .value { color: var(--violet); }
+
+    canvas { display: block; width: 100%; }
+
+    /* ---- Grade bars ---- */
+    .grade-row { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.7rem; }
+    .grade-tag {
+      width: 26px; height: 26px; border-radius: 8px; flex: none;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; color: var(--bg);
+    }
+    .grade-track { flex: 1; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .grade-fill { height: 100%; border-radius: 999px; transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease); }
+    .grade-count { font-variant-numeric: tabular-nums; color: var(--text-dim); width: 1.5rem; text-align: right; font-size: 0.9rem; }
+
+    /* ---- Redemptions ---- */
+    .redeem-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 0; border-bottom: 1px solid var(--line);
+    }
+    .redeem-item:last-child { border-bottom: none; }
+    .redeem-item .label { display: flex; align-items: center; gap: 0.6rem; color: var(--text-dim); font-size: 0.9rem; }
+    .pill { font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text-faint); }
+    .redeem-item .amount { color: var(--rose); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* ---- Incentive loop ---- */
+    .loop-wrap { display: grid; place-items: center; }
+    .loop svg { width: 100%; max-width: 460px; height: auto; }
+    .loop .node-label { font-size: 13px; fill: var(--text); font-weight: 600; }
+    .loop .node-sub { font-size: 9px; fill: var(--text-faint); letter-spacing: 0.04em; }
+    .loop circle.node { fill: var(--bg-elev-2); stroke-width: 2; }
+    .loop path.arc { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 5; }
+
+    footer {
+      margin-top: var(--space); padding-top: 1.2rem; border-top: 1px solid var(--line);
+      color: var(--text-faint); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .badge-verified { color: var(--green); }
+
+    @media (max-width: 900px) {
+      .col-3, .col-4, .col-5 { grid-column: span 6; }
+      .col-7, .col-8 { grid-column: span 12; }
+    }
+    @media (max-width: 560px) {
+      .col-3, .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+      header.masthead { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .grade-fill { transition: none; transform: scaleX(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">建设任务三 · 碳效可信计算</div>
+        <h1>碳效仪表盘 <span class="thin">/ 减排激励闭环</span></h1>
+      </div>
+      <div class="user-chip"><span class="dot"></span><span id="user-id">—</span></div>
+    </header>
+
+    <main class="bento">
+      <!-- Stat: balance -->
+      <section class="card stat accent-green col-3" aria-labelledby="s1">
+        <h2 id="s1">碳积分余额</h2>
+        <div class="value"><span id="stat-balance">0</span><span class="unit">pts</span></div>
+        <div class="sub" id="stat-balance-sub">可跨场景兑换</div>
+      </section>
+
+      <!-- Stat: reduction -->
+      <section class="card stat accent-cyan col-3" aria-labelledby="s2">
+        <h2 id="s2">累计减排</h2>
+        <div class="value"><span id="stat-reduction">0</span><span class="unit">kg CO₂</span></div>
+        <div class="sub" id="stat-reduction-sub">较燃煤基线</div>
+      </section>
+
+      <!-- Carbon timeline chart -->
+      <section class="card col-6" aria-labelledby="s3">
+        <h2 id="s3">减排时间线（按充电会话）</h2>
+        <canvas id="timeline" height="170" aria-label="减排时间线柱状图"></canvas>
+      </section>
+
+      <!-- Grade distribution -->
+      <section class="card col-5" aria-labelledby="s4">
+        <h2 id="s4">信用等级分布</h2>
+        <div id="grade-bars"></div>
+      </section>
+
+      <!-- Redemptions -->
+      <section class="card col-7" aria-labelledby="s5">
+        <h2 id="s5">跨场景兑换记录</h2>
+        <div id="redeem-list"></div>
+      </section>
+
+      <!-- Incentive loop -->
+      <section class="card col-12 loop-wrap" aria-labelledby="s6">
+        <h2 id="s6" style="align-self:flex-start">减排 → 收益 → 再减排 激励闭环</h2>
+        <div class="loop"><svg id="loop-svg" viewBox="0 0 560 320" role="img" aria-label="激励闭环四节点"></svg></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>VPP-EV LCA · Phase 23 · 数据源 <code>dashboard.json</code></span>
+      <span class="badge-verified">✓ 链上锚定 · ZK 断言可验</span>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const GRADE_COLOR = {
+      A: getComputedStyle(document.documentElement).getPropertyValue('--grade-a'),
+      B: getComputedStyle(document.documentElement).getPropertyValue('--grade-b'),
+      C: getComputedStyle(document.documentElement).getPropertyValue('--grade-c'),
+    };
+
+    function readData() {
+      if (window.DASHBOARD_DATA) return Promise.resolve(window.DASHBOARD_DATA);
+      return fetch('dashboard.json').then(r => r.json());
+    }
+
+    function num(n, d = 1) { return Number(n).toLocaleString('zh-CN', { maximumFractionDigits: d }); }
+
+    function renderStats(data) {
+      document.getElementById('user-id').textContent = data.user || '匿名用户';
+      document.getElementById('stat-balance').textContent = num(data.points_balance, 0);
+      document.getElementById('stat-reduction').textContent = num(data.reduction_total_kg, 1);
+    }
+
+    function renderTimeline(data) {
+      const canvas = document.getElementById('timeline');
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth, cssH = 170;
+      canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+      const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+
+      const pts = (data.carbon_timeline || []).filter(p => 'reduction_kg' in p);
+      if (!pts.length) { ctx.fillStyle = '#888'; ctx.fillText('暂无减排数据', 10, 30); return; }
+      const max = Math.max(...pts.map(p => p.reduction_kg), 1);
+      const pad = 28, gap = 14;
+      const bw = (cssW - pad * 2 - gap * (pts.length - 1)) / pts.length;
+
+      pts.forEach((p, i) => {
+        const h = (p.reduction_kg / max) * (cssH - pad - 24);
+        const x = pad + i * (bw + gap), y = cssH - 24 - h;
+        const col = (GRADE_COLOR[p.grade] || GRADE_COLOR.B).trim();
+        const grad = ctx.createLinearGradient(0, y, 0, y + h);
+        grad.addColorStop(0, col);
+        grad.addColorStop(1, 'oklch(30% 0.05 200 / 0.2)');
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, bw, h, 6); ctx.fill();
+        ctx.fillStyle = 'oklch(72% 0.02 265)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(num(p.reduction_kg, 1), x + bw / 2, y - 6);
+        ctx.fillStyle = 'oklch(58% 0.02 265)';
+        ctx.fillText('#' + (i + 1), x + bw / 2, cssH - 8);
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2 || r);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderGrades(data) {
+      const dist = data.grade_distribution || { A: 0, B: 0, C: 0 };
+      const total = Math.max(Object.values(dist).reduce((a, b) => a + b, 0), 1);
+      const wrap = document.getElementById('grade-bars');
+      const labels = { A: '确凿减排', B: '均值为正', C: '弱信号' };
+      ['A', 'B', 'C'].forEach(g => {
+        const col = (GRADE_COLOR[g] || '').trim();
+        const row = document.createElement('div'); row.className = 'grade-row';
+
+        const tag = document.createElement('div'); tag.className = 'grade-tag';
+        tag.style.background = col; tag.textContent = g;
+
+        const mid = document.createElement('div'); mid.style.flex = '1';
+        const cap = document.createElement('div');
+        cap.style.cssText = 'font-size:.82rem;color:var(--text-dim);margin-bottom:.3rem';
+        cap.textContent = labels[g];
+        const track = document.createElement('div'); track.className = 'grade-track';
+        const fill = document.createElement('div'); fill.className = 'grade-fill';
+        fill.style.background = col;
+        track.appendChild(fill); mid.append(cap, track);
+
+        const count = document.createElement('div'); count.className = 'grade-count';
+        count.textContent = String(dist[g] || 0);
+
+        row.append(tag, mid, count);
+        wrap.appendChild(row);
+        requestAnimationFrame(() => {
+          fill.style.transform = `scaleX(${(dist[g] || 0) / total})`;
+        });
+      });
+    }
+
+    function renderRedemptions(data) {
+      const list = document.getElementById('redeem-list');
+      const items = data.redemptions || [];
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'color:var(--text-faint);padding:.6rem 0';
+        empty.textContent = '暂无兑换记录';
+        list.appendChild(empty);
+        return;
+      }
+      // textContent only — never inject ledger-derived strings as HTML (XSS-safe)
+      items.forEach(r => {
+        const el = document.createElement('div'); el.className = 'redeem-item';
+
+        const label = document.createElement('div'); label.className = 'label';
+        const pill = document.createElement('span'); pill.className = 'pill';
+        pill.textContent = r.source || '兑换';
+        const ref = document.createElement('span');
+        ref.textContent = r.ref || r.txn_id || '';
+        label.append(pill, ref);
+
+        const amount = document.createElement('div'); amount.className = 'amount';
+        amount.textContent = `${r.delta} pts`;
+
+        el.append(label, amount);
+        list.appendChild(el);
+      });
+    }
+
+    function renderLoop(data) {
+      const nodes = data.incentive_loop || [];
+      const svg = document.getElementById('loop-svg');
+      const cx = 280, cy = 160, R = 100;
+      const colors = ['var(--green)', 'var(--cyan)', 'var(--amber)', 'var(--violet)'];
+      const shortTag = { reduce: '减排', earn: '积分', redeem: '兑换', reengage: '再充' };
+      const n = nodes.length || 4;
+
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', R);
+      ring.setAttribute('class', 'arc'); ring.setAttribute('fill', 'none');
+      svg.appendChild(ring);
+
+      nodes.forEach((node, i) => {
+        const ang = (-Math.PI / 2) + (i * 2 * Math.PI / n);
+        const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+        const col = colors[i % 4];
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 32);
+        c.setAttribute('class', 'node'); c.setAttribute('stroke', col);
+        svg.appendChild(c);
+
+        const tag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tag.setAttribute('x', x); tag.setAttribute('y', y + 5); tag.setAttribute('text-anchor', 'middle');
+        tag.setAttribute('class', 'node-label');
+        tag.textContent = shortTag[node.node] || String(i + 1);
+        svg.appendChild(tag);
+
+        // full label outside the ring
+        const lx = cx + (R + 50) * Math.cos(ang);
+        const ly = cy + (R + 50) * Math.sin(ang);
+        const full = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        full.setAttribute('x', lx); full.setAttribute('y', ly + 3); full.setAttribute('text-anchor', 'middle');
+        full.setAttribute('class', 'node-sub');
+        full.textContent = node.label || node.node;
+        svg.appendChild(full);
+      });
+
+      const center = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      center.setAttribute('x', cx); center.setAttribute('y', cy + 5); center.setAttribute('text-anchor', 'middle');
+      center.setAttribute('class', 'node-label'); center.style.fill = 'var(--green)';
+      center.textContent = '碳效闭环'; svg.appendChild(center);
+    }
+
+    readData().then(data => {
+      renderStats(data);
+      renderTimeline(data);
+      renderGrades(data);
+      renderRedemptions(data);
+      renderLoop(data);
+    }).catch(err => {
+      document.querySelector('.shell').insertAdjacentHTML('beforeend',
+        `<p style="color:var(--rose);margin-top:1rem">数据加载失败：${err}. 请用本地服务器打开，或确认 data.js 存在。</p>`);
+    });
+    window.addEventListener('resize', () => location.reload());
+  </script>
+</body>
+</html>

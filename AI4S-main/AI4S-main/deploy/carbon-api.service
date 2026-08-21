@@ -1,0 +1,35 @@
+[Unit]
+Description=VPP-EV Carbon Points API (FastAPI + uvicorn)
+Documentation=https://github.com/anthropics/claude-code/blob/main/docs/task3_subtask12_product_report.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=${SERVICE_USER}
+Group=${SERVICE_GROUP}
+WorkingDirectory=${REPO_ROOT}
+
+# 环境变量加载：env.local（默认值/开关，可入库）+ env.secrets（密钥，gitignored）。
+# systemd EnvironmentFile 不接受 `export` 前缀；改用 bash -c 'set -a; . ...; exec ...'
+# 保留与 deploy/start_carbon_api.sh 完全一致的 source 语义，避免双源维护。
+ExecStart=/bin/bash -c 'set -a; . ${REPO_ROOT}/env.local; . ${REPO_ROOT}/env.secrets; set +a; exec ${REPO_ROOT}/.venv/bin/python ${REPO_ROOT}/scripts/carbon_api_server.py'
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+KillSignal=SIGINT
+SendSIGKILL=no
+
+# uvicorn 日志走 stdout/stderr，由 systemd journald 收集（journalctl -u carbon-api -f）
+StandardOutput=journal
+StandardError=journal
+
+# 资源 / 安全沙箱（生产视情况收紧）
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=${REPO_ROOT}/carbon_trust/trust/credit_registry ${REPO_ROOT}/ev_charging/recsys/workspace
+
+[Install]
+WantedBy=multi-user.target

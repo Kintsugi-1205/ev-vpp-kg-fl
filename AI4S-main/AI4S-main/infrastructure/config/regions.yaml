@@ -1,0 +1,146 @@
+# Multi-region configuration for VPP-EV LCA v5.0
+# Defines region-specific parameters for real-time carbon calculations.
+
+regions:
+  cn-east-shanghai:
+    name: "East China Grid (Shanghai)"
+    timezone: "Asia/Shanghai"
+    utc_offset: "+08:00"
+    latitude: 31.23
+    longitude: 121.47
+
+    # Data source priority
+    primary_source: "electricitymap"
+    fallback_source: "mee_annual"
+    electricitymap_zone: "cn-east"
+
+    # Power mix (generation side)
+    consumption_mix:
+      coal: 0.72
+      gas: 0.16
+      nuclear: 0.08
+      hydro: 0.04
+
+    # Residual load decomposition
+    residual_mix:
+      coal: 0.72
+      gas: 0.16
+      nuclear: 0.08
+      hydro: 0.04
+
+    # Curtailment rates (East China Grid 2024)
+    curtailment:
+      wind: 0.04
+      solar: 0.02
+
+    # Load profile
+    load_shape: "east_china"
+
+    # Carbon intensity references
+    coal_reference_cef: 877.8  # g/kWh (798 direct + 10% upstream)
+    mee_annual_cef: 793.4      # g/kWh (Shanghai 2025)
+
+    # Source-specific lifecycle CEFs (g/kWh)
+    source_cefs:
+      coal: 852.5
+      gas: 460.0
+      nuclear: 12.6
+      hydro: 24.0
+      wind: 12.1
+      solar: 44.0
+
+  us-ca-caiso:
+    name: "California ISO (CAISO)"
+    timezone: "America/Los_Angeles"
+    utc_offset: "-07:00"
+    latitude: 36.77
+    longitude: -119.41
+
+    # Data source priority
+    primary_source: "moer"
+    fallback_source: "electricitymap"
+    moer_balancing_authority: "SGIP_CAISO_PGE"
+    electricitymap_zone: "US-CAL-CISO"
+
+    # Power mix (generation side)
+    consumption_mix:
+      gas: 0.45
+      solar: 0.20
+      wind: 0.15
+      nuclear: 0.09
+      hydro: 0.08
+      other: 0.03
+
+    # Residual load decomposition
+    residual_mix:
+      gas: 0.50
+      nuclear: 0.10
+      hydro: 0.10
+      other: 0.30
+
+    # Curtailment rates (CAISO 2024)
+    curtailment:
+      wind: 0.03
+      solar: 0.05
+
+    # Load profile
+    load_shape: "caiso"
+
+    # Carbon intensity references
+    coal_reference_cef: 850.0  # g/kWh (US average)
+
+    # Source-specific lifecycle CEFs (g/kWh)
+    source_cefs:
+      gas: 460.0
+      nuclear: 12.6
+      hydro: 24.0
+      wind: 12.1
+      solar: 44.0
+      geothermal: 38.0
+      biomass: 230.0
+
+  us-tx-ercot:
+    name: "Electric Reliability Council of Texas (ERCOT)"
+    timezone: "America/Chicago"
+    utc_offset: "-06:00"
+    latitude: 30.27
+    longitude: -97.74
+
+    # Data source priority
+    primary_source: "electricitymap"
+    fallback_source: "interpolated"
+    electricitymap_zone: "US-TX-ERCO"
+
+    # Power mix (generation side)
+    consumption_mix:
+      gas: 0.50
+      wind: 0.25
+      coal: 0.15
+      nuclear: 0.06
+      solar: 0.04
+
+    # Residual load decomposition
+    residual_mix:
+      gas: 0.55
+      coal: 0.20
+      nuclear: 0.07
+      other: 0.18
+
+    # Curtailment rates (ERCOT 2024)
+    curtailment:
+      wind: 0.02
+      solar: 0.03
+
+    # Load profile
+    load_shape: "ercot"
+
+    # Carbon intensity references
+    coal_reference_cef: 850.0  # g/kWh (US average)
+
+    # Source-specific lifecycle CEFs (g/kWh)
+    source_cefs:
+      gas: 460.0
+      coal: 852.5
+      nuclear: 12.6
+      wind: 12.1
+      solar: 44.0

@@ -1,0 +1,23 @@
+{
+  "total_sessions": 105,
+  "complete_sessions": 105,
+  "coverage_pct": 100.0,
+  "target_pct": 98.0,
+  "status": "PASS",
+  "ledger_valid": true,
+  "hash_chain_length": 105,
+  "field_stats": {
+    "1_timestamp": 11025,
+    "2_power_kw": 11025,
+    "3_energy_kwh": 11025,
+    "4_cp_id": 11025,
+    "5_ci": 11025,
+    "6_green_ratio": 11025,
+    "7_lca_params": 11025,
+    "8_reduction": 11025,
+    "9_credit": 11025,
+    "10_manifest": 11025,
+    "11_receipt": 11025,
+    "12_ledger_anchor": 11025
+  }
+}

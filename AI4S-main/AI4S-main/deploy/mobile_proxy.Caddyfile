@@ -1,0 +1,23 @@
+# 手机/外网访问合并反代（与 cloudflared 隧道配合）：
+#   /api/*  → carbon-api(127.0.0.1:8080)，供 ArNavigator 取路线 / trip 结算 / TTS / STT
+#   /*      → nanobot webui(127.0.0.1:8765)，含 WebSocket（caddy 自动升级）
+# 经 cloudflared tunnel 暴露为公网 HTTPS，手机在安全上下文下即可授权相机/定位/WebXR。
+#
+# 用法：
+#   caddy run --config deploy/mobile_proxy.Caddyfile
+#   cloudflared tunnel --url http://localhost:9000
+{
+	auto_https off
+}
+
+:9000 {
+	log {
+		output file /tmp/caddy_access.log
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8765
+	}
+}

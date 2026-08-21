@@ -1,0 +1,269 @@
+diff --git a/webui/src/App.tsx b/webui/src/App.tsx
+index 2e9e74e..a60c504 100644
+--- a/webui/src/App.tsx
++++ b/webui/src/App.tsx
+@@ -143,6 +143,7 @@ const SETTINGS_SECTION_KEYS: SettingsSectionKey[] = [
+   "skills",
+   "runtime",
+   "advanced",
++  "carbon",
+ ];
+ 
+ function isSettingsSectionKey(value: string | null): value is SettingsSectionKey {
+@@ -1627,6 +1628,10 @@ function Shell({
+     setMobileSidebarOpen(false);
+   }, [activeKey, navigate]);
+ 
++  const onOpenCarbon = useCallback(() => {
++    onOpenSettings("carbon");
++  }, [onOpenSettings]);
++
+   const onSettingsIntent = useCallback(() => {
+     void loadSettingsView();
+   }, []);
+@@ -1902,9 +1907,11 @@ function Shell({
+     onOpenApps,
+     onOpenAutomations,
+     onOpenSkills,
++    onOpenCarbon,
+     onSettingsIntent,
+     onOpenSearch: onOpenSessionSearch,
+     activeUtility: view === "apps" || view === "automations" || view === "skills" ? view : null,
++    carbonActive: view === "settings" && settingsInitialSection === "carbon",
+     onToggleArchived,
+     pinnedKeys: sidebarState.pinned_keys,
+     archivedKeys: sidebarState.archived_keys,
+diff --git a/webui/src/components/MarkdownTextRenderer.tsx b/webui/src/components/MarkdownTextRenderer.tsx
+index 7e6ce5e..eef75cc 100644
+--- a/webui/src/components/MarkdownTextRenderer.tsx
++++ b/webui/src/components/MarkdownTextRenderer.tsx
+@@ -16,6 +16,7 @@ import { Streamdown, type Components, type StreamdownProps } from "streamdown";
+ 
+ import { AttachmentTile } from "@/components/AttachmentTile";
+ import { CodeBlock } from "@/components/CodeBlock";
++import { StationCards } from "@/components/StationCards";
+ import {
+   useFilePreviewAvailabilityResolver,
+   type FilePreviewAvailabilityResolver,
+@@ -472,6 +473,10 @@ export default function MarkdownTextRenderer({
+     () => ({
+       code({ className: cls, children: kids, node: _node, ...props }) {
+         void _node;
++        /* EV 定制：```ev-stations``` fenced JSON → 充电站选项卡片 */
++        if ((cls || "").includes("language-ev-stations")) {
++          return <StationCards code={String(kids).replace(/\n$/, "")} />;
++        }
+         const match = /language-(\w+)/.exec(cls || "");
+         if (match) {
+           const code = String(kids).replace(/\n$/, "");
+@@ -530,6 +535,10 @@ export default function MarkdownTextRenderer({
+           return <>{markdownChildren}</>;
+         }
+         const fence = codeFenceFromPreChild(lone);
++        /* EV 定制：```ev-stations``` fenced JSON → 充电站选项卡片 */
++        if (fence && fence.language === "ev-stations") {
++          return <StationCards code={fence.code} />;
++        }
+         if (fence) {
+           return (
+             <CodeBlock
+diff --git a/webui/src/components/MessageBubble.tsx b/webui/src/components/MessageBubble.tsx
+index 011ecac..1a91f4c 100644
+--- a/webui/src/components/MessageBubble.tsx
++++ b/webui/src/components/MessageBubble.tsx
+@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
+ import { AttachmentTile } from "@/components/AttachmentTile";
+ import { ImageLightbox } from "@/components/ImageLightbox";
+ import { MarkdownText } from "@/components/MarkdownText";
++import { MessageSpeakButton } from "@/components/MessageSpeakButton";
+ import { SlashCommandText } from "@/components/SlashCommandText";
+ import { ReasoningRow } from "@/components/thread/activity/ReasoningRow";
+ import { UserMessageText } from "@/components/UserMessageText";
+@@ -245,7 +246,8 @@ export function MessageBubble({
+     && latencyMs != null
+     && !message.isStreaming
+     && (!empty || hasReasoning || media.length > 0);
+-  const showAssistantFooterRow = showCopyButton || showForkButton || showLatencyFooter;
++  const showAssistantFooterRow =
++    showCopyButton || showForkButton || showLatencyFooter || showAssistantActions;
+   return (
+     <div className={cn("w-full text-[15px]", baseAnim)} style={{ lineHeight: "var(--cjk-line-height)" }}>
+       {hasReasoning ? (
+@@ -280,6 +282,9 @@ export function MessageBubble({
+                 {showCopyButton ? (
+                   <MessageCopyButton content={message.content} />
+                 ) : null}
++                {showAssistantActions ? (
++                  <MessageSpeakButton content={message.content} />
++                ) : null}
+                 {showForkButton ? (
+                   <Tooltip>
+                     <TooltipTrigger asChild>
+diff --git a/webui/src/components/Sidebar.tsx b/webui/src/components/Sidebar.tsx
+index 95ae6f3..900fd6d 100644
+--- a/webui/src/components/Sidebar.tsx
++++ b/webui/src/components/Sidebar.tsx
+@@ -2,8 +2,8 @@ import { useState, type ReactNode } from "react";
+ import {
+   Archive,
+   Brain,
+-  CalendarClock,
+   Menu,
++  Leaf,
+   Search,
+   Settings,
+   SquarePen,
+@@ -37,9 +37,11 @@ interface SidebarProps {
+   onOpenApps: () => void;
+   onOpenSkills: () => void;
+   onOpenAutomations: () => void;
++  onOpenCarbon: () => void;
+   onSettingsIntent?: () => void;
+   onOpenSearch: () => void;
+   activeUtility?: "apps" | "skills" | "automations" | null;
++  carbonActive?: boolean;
+   onToggleArchived: () => void;
+   onCollapse: () => void;
+   onExpand?: () => void;
+@@ -171,11 +173,11 @@ export function Sidebar(props: SidebarProps) {
+         />
+         <SidebarActionButton
+           collapsed={collapsed}
+-          label={t("sidebar.automations", { defaultValue: "Automations" })}
+-          onClick={props.onOpenAutomations}
++          label={t("sidebar.carbon", { defaultValue: "碳积分" })}
++          onClick={props.onOpenCarbon}
+           onIntent={props.onSettingsIntent}
+-          active={props.activeUtility === "automations"}
+-          icon={<CalendarClock className="h-4 w-4" />}
++          active={props.carbonActive === true}
++          icon={<Leaf className="h-4 w-4" />}
+         />
+         {props.archivedCount ? (
+           <SidebarActionButton
+diff --git a/webui/src/components/settings/SettingsView.tsx b/webui/src/components/settings/SettingsView.tsx
+index f30cce4..d9e1192 100644
+--- a/webui/src/components/settings/SettingsView.tsx
++++ b/webui/src/components/settings/SettingsView.tsx
+@@ -65,6 +65,7 @@ import { useTranslation } from "react-i18next";
+ 
+ import { channelUiPresentation } from "@/channel-plugins/registry";
+ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
++import { CarbonSettings } from "@/components/settings/CarbonSettings";
+ import { SkillsCatalogSettings } from "@/components/settings/SkillsCatalogSettings";
+ import { TokenUsageHeatmap } from "@/components/settings/TokenUsageHeatmap";
+ import { ToggleButton } from "@/components/settings/ToggleButton";
+@@ -198,7 +199,8 @@ export type SettingsSectionKey =
+   | "automations"
+   | "skills"
+   | "runtime"
+-  | "advanced";
++  | "advanced"
++  | "carbon";
+ 
+ function isProviderOAuthAuthorizationRequired(
+   payload: ProviderOAuthLoginResult,
+@@ -2272,6 +2274,8 @@ export function SettingsView({
+             requiresRestartPending={pendingRestartSections.runtime}
+           />
+         );
++      case "carbon":
++        return <CarbonSettings />;
+       default:
+         return null;
+     }
+diff --git a/webui/src/components/thread/ThreadComposer.tsx b/webui/src/components/thread/ThreadComposer.tsx
+index 86f2e0d..4280d51 100644
+--- a/webui/src/components/thread/ThreadComposer.tsx
++++ b/webui/src/components/thread/ThreadComposer.tsx
+@@ -22,6 +22,7 @@ import { INLINE_TOKEN_HIGHLIGHT_COLOR } from "@/components/InlineTokenHighlight"
+ import {
+   Activity,
+   ArrowUp,
++  AudioLines,
+   BookOpen,
+   Brain,
+   ChevronDown,
+@@ -50,6 +51,7 @@ import {
+ import { useTranslation } from "react-i18next";
+ 
+ import { Button } from "@/components/ui/button";
++import { useSpeechInput } from "@/hooks/useSpeechInput";
+ import {
+   Tooltip,
+   TooltipContent,
+@@ -1332,6 +1334,10 @@ export function ThreadComposer({
+     resizeTextarea();
+   }, [resizeTextarea]);
+ 
++  // EV 定制：语音输入（录音 → 碳积分 API /api/stt 本地 whisper 转写），
++  // 转写文本追加进输入框，失败提示复用 inlineError 横幅
++  const speechInput = useSpeechInput(appendTranscription, setInlineError);
++
+   const clearVoiceErrorTimers = useCallback(() => {
+     if (voiceErrorFadeTimerRef.current !== null) clearTimeout(voiceErrorFadeTimerRef.current);
+     voiceErrorFadeTimerRef.current = null;
+@@ -2108,6 +2114,38 @@ export function ThreadComposer({
+                 onClick={modelNeedsSetup ? onModelBadgeClick : undefined}
+               />
+             ) : null}
++            {speechInput.supported ? (
++              <Button
++                type="button"
++                size="icon"
++                variant="ghost"
++                disabled={speechInput.transcribing}
++                aria-label={
++                  speechInput.listening
++                    ? "停止录音并转写"
++                    : speechInput.transcribing
++                      ? "转写中…"
++                      : "语音输入"
++                }
++                title={
++                  speechInput.listening
++                    ? "停止录音并转写"
++                    : speechInput.transcribing
++                      ? "转写中…"
++                      : "语音输入"
++                }
++                onClick={speechInput.listening ? speechInput.stop : speechInput.start}
++                className={cn(
++                  "thread-composer-action touch-target rounded-full border border-transparent text-muted-foreground hover:bg-muted/65 hover:text-foreground",
++                  isHero ? "h-8 w-8" : "h-9 w-9",
++                  speechInput.listening &&
++                    "bg-red-500 text-white shadow-[0_8px_20px_rgba(239,68,68,0.22)] hover:bg-red-500 hover:text-white",
++                  speechInput.transcribing && "animate-pulse",
++                )}
++              >
++                <AudioLines className="h-4 w-4" />
++              </Button>
++            ) : null}
+             {showVoiceButton ? (
+               <TooltipProvider delayDuration={220} skipDelayDuration={80}>
+                 <Tooltip>
+diff --git a/webui/src/components/thread/ThreadShell.tsx b/webui/src/components/thread/ThreadShell.tsx
+index 91cff38..1f77ec4 100644
+--- a/webui/src/components/thread/ThreadShell.tsx
++++ b/webui/src/components/thread/ThreadShell.tsx
+@@ -31,6 +31,7 @@ import {
+   installedMcpPresetsFromPayload,
+   isMcpPresetsPayload,
+ } from "@/lib/mcp-preset-events";
++import { registerEvSender } from "@/lib/ev-bridge";
+ import { inferProviderFromModelName, providerDisplayLabel } from "@/lib/provider-brand";
+ import type {
+   ChatSummary,
+@@ -815,6 +816,12 @@ export function ThreadShell({
+     [send, withWorkspaceScope],
+   );
+ 
++  // EV 定制：注册 StationCards 卡片点击 → 现有聊天发送通道
++  useEffect(
++    () => registerEvSender((content) => handleThreadSend(content)),
++    [handleThreadSend],
++  );
++
+   const handleOpenFilePreview = useCallback((path: string) => {
+     if (filePreviewCloseTimerRef.current !== null) {
+       window.clearTimeout(filePreviewCloseTimerRef.current);

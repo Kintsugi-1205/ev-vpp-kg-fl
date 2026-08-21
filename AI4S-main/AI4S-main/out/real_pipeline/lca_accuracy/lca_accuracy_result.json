@@ -1,0 +1,18 @@
+{
+  "metric": "LCA碳效计算准确率",
+  "formula": "准确率 = 1 - MAPE",
+  "n_samples": 49560,
+  "mae": 6.9902,
+  "rmse": 7.668,
+  "mape_pct": 5.0,
+  "accuracy_pct": 95.0,
+  "r2": 0.9852,
+  "ci_95": [
+    NaN,
+    NaN
+  ],
+  "target_accuracy_pct": 90.0,
+  "target_mape_pct": 10.0,
+  "baseline": "NESO actual carbon intensity",
+  "status": "PASS"
+}

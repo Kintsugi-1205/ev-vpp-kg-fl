@@ -1,0 +1,29 @@
+{
+  "agents": {
+    "defaults": {
+      "provider": "custom",
+      "model": "__MODEL__",
+      "workspace": "__WORKSPACE__"
+    }
+  },
+  "providers": {
+    "custom": {
+      "apiBase": "__API_BASE__",
+      "apiKey": "EMPTY",
+      "extraBody": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    }
+  },
+  "gateway": {
+    "port": 18790
+  },
+  "channels": {
+    "websocket": {
+      "enabled": true,
+      "token": "__WS_TOKEN__"
+    }
+  }
+}

@@ -1,0 +1,99 @@
+__pycache__/
+*.pyc
+*.pyo
+.claude/state/
+.zcode/
+.DS_Store
+.env
+# 部署密钥：deploy/setup_carbon_api.sh 首次运行生成，仅本机存在
+env.local
+env.secrets
+*.pem
+!deploy/*.pem.example
+catboost_info/
+*.pt
+session-stop-decision.json
+review_results.json
+data/uk_aligned/*_backup.csv
+
+# Python virtualenv (268MB)
+.venv/
+.sglang-env/
+.nanobot-env/
+
+# Runtime files
+*.pid
+*.log
+recsys/serving/.sglang_local_*.pid
+recsys/serving/*.log
+
+# Claude session state
+.claude/sessions/
+.codegraph/
+
+# Test coverage
+.coverage
+.pytest_cache/
+
+# Type checking and linting caches
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+
+# Backup files
+*.bak
+*.bak.*
+
+# Auto-generated package metadata
+*.egg-info/
+dist/
+build/
+
+# Large fetched raw datasets (~256MB; re-fetchable via forecast/v23/_fetch_elexon.py)
+data/uk_aligned/elexon_*.csv
+data/uk_aligned/.elexon_*.done
+data/uk_aligned/openmeteo_prevrun_*.csv
+
+# Reproducible per-horizon output tables
+data/output/
+
+# Generated LCA result CSVs (re-generatable by running lca_12.py / lca_6.py)
+LCA_Result_*.csv
+
+# Generated artifacts (re-generatable)
+figures/
+models/
+results/
+# out/ 入库（产品截图 + dashboard + 演示产物），
+# 但忽略 harness 自动重生 + benchmark 可再生的部分（避免 git 噪声）：
+out/progress-snapshot.html
+out/verification/
+# 真实数据原始文件（可由 benchmark/fetch_real_datasets.py 重新下载，仅保留 manifest.json 证据）
+out/real_pipeline/raw/gridcharge/
+out/real_pipeline/raw/nasa/
+out/real_pipeline/raw/neso/
+trust/credit_registry/
+infrastructure/trust/artifacts/
+data/nasa_carbon_30min_*.csv
+data/nasa_carbon_daily_metrics_*.csv
+data/nasa_carbon_eval_*.csv
+
+# Harness-local memory store
+.claude/memory/
+
+# 运行时缓存（高德 POI / 地理编码），不提交
+ev_charging/data/charging_stations/
+ev_charging/data/geocode_cache.json
+
+# 离线兜底策略缓存（运行/测试期间持续追加，不提交；policy.json/cloud_policy.json 是种子快照需保留）
+ev_charging/recsys/workspace/strategy_cache.jsonl
+
+# 运行时碳积分/存证账本（演示期间持续追加的中间产物，不提交；
+# 已入库的历史种子 jsonl 不受影响，新增种子需 git add -f 显式入库）
+carbon_trust/trust/credit_registry/*.jsonl
+carbon_trust/trust/credit_registry/*.sqlite
+# 数据集：可由 downloader 重生（infrastructure/data_sources/{uk_dataset_builder,gridcharge_load}.py）
+data/gridcharge/
+data/uk_aligned/

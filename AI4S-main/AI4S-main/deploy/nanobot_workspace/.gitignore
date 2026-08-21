@@ -1,0 +1,13 @@
+/*
+!.gitignore
+!AGENTS.md
+!HEARTBEAT.md
+!SOUL.md
+!USER.md
+!memory/
+!memory/MEMORY.md
+!skills/
+!skills/*/
+!skills/*/SKILL.md
+# 运行时会话历史（中间产物，不提交）
+memory/history.jsonl

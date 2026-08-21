@@ -1,0 +1,18 @@
+{
+  "sessions": {
+    "path": "/Users/cyyc0310/code/AI4S/out/real_pipeline/processed/real_gridcharge_sessions.csv",
+    "rows": 105,
+    "sha256": "d32ca5fbd05a90ecc46f7eb192551e3227ed2785d0c325c91999943c53bdd9d3",
+    "valid_energy_kwh": 2138.0746740202108
+  },
+  "unified": {
+    "path": "/Users/cyyc0310/code/AI4S/out/real_pipeline/processed/real_uk_unified.csv",
+    "rows": 49606,
+    "sha256": "2cdde7bcf608bbbea0fec8b3f555bd872e9a8e39ece174d98151dd479834cd5e",
+    "actual_ci_coverage_pct": 99.90726928194171
+  },
+  "acceleration": {
+    "cpu_count": 18,
+    "threads": 4
+  }
+}

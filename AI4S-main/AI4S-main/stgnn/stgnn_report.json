@@ -1,0 +1,19 @@
+{
+  "model_config": {
+    "hidden": 160,
+    "gnn_layers": 3,
+    "gru_layers": 2,
+    "heads": 8,
+    "horizon": 6,
+    "window": 24,
+    "N": 247,
+    "embed_dim": 0
+  },
+  "metrics": {
+    "mae": 0.7091584205627441,
+    "rmse": 1.3519130945205688,
+    "r2": 0.9970601797103882
+  },
+  "epochs_run": 45,
+  "best_val_loss": 0.0017684351146571187
+}

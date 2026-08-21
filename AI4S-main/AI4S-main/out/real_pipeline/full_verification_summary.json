@@ -1,0 +1,67 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "code": "S1-1",
+      "name": "碳足迹溯源完整度",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S1-2",
+      "name": "碳效计算准确率(LCA)",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S1-3",
+      "name": "Fabric测试网络",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S1-4",
+      "name": "同态加密聚合",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S1-5",
+      "name": "碳积分守恒",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S2-1",
+      "name": "RL动态策略",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S2-4",
+      "name": "CO₂减排",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S2-5",
+      "name": "20桩10节点压测",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S2-7",
+      "name": "多模态交互",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "code": "S2-8",
+      "name": "平台功能验收",
+      "status": "PASS",
+      "returncode": 0
+    }
+  ]
+}

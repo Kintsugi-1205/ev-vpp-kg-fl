@@ -1,0 +1,90 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0
+rootdir: /Users/agiuser/Documents/Code/AI4S
+configfile: pytest.ini
+testpaths: tests, recsys/tests
+plugins: anyio-4.12.1, cov-7.1.0
+collected 351 items / 5 errors
+
+==================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_em_history.py ___________________
+ImportError while importing test module '/Users/agiuser/Documents/Code/AI4S/tests/test_em_history.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_em_history.py:9: in <module>
+    from infrastructure.data_sources.realtime_source import _get_em_api_key
+infrastructure/data_sources/__init__.py:16: in <module>
+    from infrastructure.data_sources.realtime_source.cache import CarbonDataCache, _global_cache
+E   ModuleNotFoundError: No module named 'infrastructure.data_sources.realtime_source'
+__________________ ERROR collecting tests/test_integration.py __________________
+ImportError while importing test module '/Users/agiuser/Documents/Code/AI4S/tests/test_integration.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_integration.py:11: in <module>
+    from carbon_trust.engine.cef_curve import generate_dynamic_carbon_curve
+carbon_trust/engine/cef_curve.py:34: in <module>
+    from infrastructure.data_sources.load_profiles import compute_load_profile_5min
+infrastructure/data_sources/__init__.py:16: in <module>
+    from infrastructure.data_sources.realtime_source.cache import CarbonDataCache, _global_cache
+E   ModuleNotFoundError: No module named 'infrastructure.data_sources.realtime_source'
+_____________ ERROR collecting tests/test_numerical_benchmarks.py ______________
+ImportError while importing test module '/Users/agiuser/Documents/Code/AI4S/tests/test_numerical_benchmarks.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_numerical_benchmarks.py:27: in <module>
+    from carbon_trust.engine.cef_curve import generate_dynamic_carbon_curve
+carbon_trust/engine/cef_curve.py:34: in <module>
+    from infrastructure.data_sources.load_profiles import compute_load_profile_5min
+infrastructure/data_sources/__init__.py:16: in <module>
+    from infrastructure.data_sources.realtime_source.cache import CarbonDataCache, _global_cache
+E   ModuleNotFoundError: No module named 'infrastructure.data_sources.realtime_source'
+__________________ ERROR collecting tests/test_recsys_full.py __________________
+ImportError while importing test module '/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_full.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_recsys_full.py:52: in <module>
+    from ev_charging.recsys.tools.registry import ToolRegistry
+ev_charging/recsys/tools/registry.py:42: in <module>
+    from ev_charging.recsys.ci_forecast import get_provider
+ev_charging/recsys/ci_forecast.py:57: in <module>
+    _provider: CIProvider = TariffBasedCIProvider()
+ev_charging/recsys/ci_forecast.py:42: in __init__
+    from recsys.tariff import TariffModel
+E   ModuleNotFoundError: No module named 'recsys'
+______________ ERROR collecting tests/test_recsys_integration.py _______________
+ImportError while importing test module '/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_recsys_integration.py:20: in <module>
+    from ev_charging.recsys.api.recommend import (
+ev_charging/recsys/api/recommend.py:45: in <module>
+    from ev_charging.recsys.ci_forecast import get_provider
+ev_charging/recsys/ci_forecast.py:57: in <module>
+    _provider: CIProvider = TariffBasedCIProvider()
+ev_charging/recsys/ci_forecast.py:42: in __init__
+    from recsys.tariff import TariffModel
+E   ModuleNotFoundError: No module named 'recsys'
+=============================== warnings summary ===============================
+.venv/lib/python3.9/site-packages/urllib3/__init__.py:35
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_em_history.py
+ERROR tests/test_integration.py
+ERROR tests/test_numerical_benchmarks.py
+ERROR tests/test_recsys_full.py
+ERROR tests/test_recsys_integration.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 5 errors during collection !!!!!!!!!!!!!!!!!!!!
+========================= 1 warning, 5 errors in 1.07s =========================

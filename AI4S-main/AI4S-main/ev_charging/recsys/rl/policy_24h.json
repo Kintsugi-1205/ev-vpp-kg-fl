@@ -1,0 +1,32 @@
+{
+  "type": "cost_carbon_optimizer",
+  "w_carbon": 0.25013273352832566,
+  "w_cost": 0.7498672664716743,
+  "tariff_schedule": "shanghai_tou_24h",
+  "training": "CEM_50iter_150curves",
+  "W": [
+    [
+      0.25013273352832566,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0.7498672664716743,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0.0,
+      0
+    ]
+  ],
+  "dims": [
+    "carbon",
+    "cost",
+    "time"
+  ]
+}

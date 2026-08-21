@@ -1,0 +1,102 @@
+# recsys 推荐引擎配置
+# ====================
+# 层1: 确定性推荐引擎配置（无LLM）
+
+# --- 1. 分时电价表 (Time-of-Use Tariff) ---
+# 数据来源: 上海市发改委 2024 年电动汽车充换电价格政策
+# 单位: 元/kWh (CNY)
+# 时段划分依据: 沪发改价管〔2024〕xx 号
+
+tariff:
+  # 上海公共充电桩 (非居民用户, 工商业电价)
+  shanghai_public:
+    peak:
+      hours: [8, 9, 10, 11, 13, 14, 15, 18, 19, 20, 21]
+      price: 1.125   # 元/kWh
+    flat:
+      hours: [6, 7, 12, 16, 17, 22]
+      price: 0.725   # 元/kWh
+    valley:
+      hours: [0, 1, 2, 3, 4, 5, 23]
+      price: 0.325   # 元/kWh
+
+  # 上海居民充电桩 (居民合表电价)
+  shanghai_residential:
+    peak:
+      hours: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+      price: 0.617   # 元/kWh (不分时, 统一合表价)
+    flat:
+      hours: []
+      price: 0.617
+    valley:
+      hours: [23, 0, 1, 2, 3, 4, 5]
+      price: 0.307   # 元/kWh (谷时段优惠)
+
+  # 默认电价 (全国平均参考)
+  default:
+    peak:
+      hours: [8, 9, 10, 11, 18, 19, 20, 21]
+      price: 1.05
+    flat:
+      hours: [6, 7, 12, 13, 14, 15, 16, 17, 22]
+      price: 0.68
+    valley:
+      hours: [0, 1, 2, 3, 4, 5, 23]
+      price: 0.34
+
+# --- 2. 推荐优化权重 ---
+optimizer:
+  # Legacy 3-dim weights (backward compat, used when scoring.weights is absent)
+  # score = cost_weight * norm(cost) + carbon_weight * norm(carbon)
+  cost_weight: 0.5
+  carbon_weight: 0.5
+
+  # 6-dim unified scoring weights (override legacy when present)
+  # score = Σ(w_i · d_i) for i in {carbon, cost, distance, availability, time, satisfaction}
+  scoring:
+    weights:
+      carbon: 0.20
+      cost: 0.20
+      distance: 0.15
+      availability: 0.15
+      time: 0.15
+      satisfaction: 0.15
+    # Normalization constants
+    coal_baseline_ci: 800        # g CO2/kWh (coal plant baseline)
+    max_radius_km: 20.0          # max search radius for distance normalization
+
+  # Pareto 前沿参数
+  pareto_top_k: 5          # 返回前 K 个 Pareto 最优方案
+  min_green_ratio: 0.3     # 推荐站最低绿电占比
+
+  # Pareto dimensions for N-D front (default: 2-D cost+carbon for backward compat)
+  pareto_dimensions: ["cost_cny", "carbon_kg"]
+
+# --- 3. LLM 层配置 (Phase 21B) ---
+llm:
+  model: "/root/.cache/modelscope/models/Qwen/Qwen3.5-9B"
+  sglang_base_url: "http://localhost:30000"
+  max_tokens: 1024
+  temperature: 0.1
+  # Linux + CUDA (RTX 4090D) 适配:
+  #   Qwen3.5-9B bf16 (dense, hybrid GDN + full-attention/4层) 常驻显存
+  #   tp_size: 1 (单卡)
+  #   mem_fraction_static: 0.85, --attention-backend triton (flashinfer 版本不兼容时的规避方案)
+  #   thinking 控制: 通过请求体顶层 chat_template_kwargs.enable_thinking 开关，
+  #   而不是消息文本里的 "/no_think" 前缀（对 sglang+Qwen3.5 无效，见 llm_client.py）
+
+# --- 4. 用户分群配置 (P1-5 UserSegmenter) ---
+# 六类分群阈值（决策 D1：禁 magic number，全部从此处读取）
+segmentation:
+  dominant_threshold: 0.7      # 主导偏好敏感度阈值（>= 含等号即判主导型）
+  passive_interaction_max: 5   # 低于此交互次数且各项敏感度低 → 被动型
+  passive_sensitivity_max: 0.4 # 被动判定的敏感度上限
+  tech_familiarity_threshold: 0.7  # 技术熟练阈值（> 即判 TECH_SAVVY，优先级最高）
+
+# --- 5. RL 策略配置 ---
+rl:
+  policy_path: "ev_charging/recsys/workspace/policy.json"
+  confidence_threshold: 0.5
+  state_dim: 6
+  action_dim: 6
+  dims: ["carbon", "cost", "distance", "availability", "time", "satisfaction"]

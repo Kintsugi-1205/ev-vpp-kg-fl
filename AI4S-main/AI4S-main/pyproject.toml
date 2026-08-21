@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vpp-ev-lca"
+version = "5.0.0"
+description = "VPP-EV LCA Carbon Accounting System with Industrial-Grade Credibility"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "VPP-EV Team"}
+]
+
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "requests>=2.31.0",
+    "pyyaml>=6.0",
+    "scipy>=1.11.0",
+    "fastapi>=0.104.0",
+    "pydantic>=2.0.0",
+    "uvicorn>=0.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-timeout>=2.2.0",
+    "black>=23.0.0",
+    "mypy>=1.5.0",
+    "ruff>=0.1.0",
+]
+recsys = [
+    "nanobot>=0.1.0",
+    "faster-whisper>=1.0.0",
+    "edge-tts>=6.1.0",
+]
+forecast = [
+    "lightgbm>=4.0.0",
+    "xgboost>=2.0.0",
+]
+all = [
+    "vpp-ev-lca[dev,recsys,forecast]",
+]
+
+[tool.setuptools]
+packages = ["engine", "data_sources", "trust", "credit", "api", "config", "recsys", "forecast"]
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "ev_charging/recsys/tests"]
+python_files = "test_*.py"
+python_functions = "test_*"
+addopts = "-v --tb=short"
+filterwarnings = [
+    # tests/conftest.py 与 v4 集成/基准测试有意覆盖遗留 v4 路径，定向静音其弃用告警
+    "ignore:generate_dynamic_carbon_curve is deprecated:DeprecationWarning",
+    "ignore:run_lca_with_dashboard is deprecated:DeprecationWarning",
+]
+markers = [
+    "unit: 物理模型单元测试",
+    "benchmark: 数值基准测试",
+    "statistical: 统计方法测试",
+    "integration: 端到端集成测试",
+    "literature: 文献交叉验证",
+]

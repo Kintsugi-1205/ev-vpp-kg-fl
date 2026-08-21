@@ -1,0 +1,68 @@
+{
+  "receipt_id": "v5-2025-06-15-cn-east-shanghai",
+  "accounting_date": "2025-06-15",
+  "input_manifest_hash": "71a94e168978e8efad503749050e95bb4393b58227201c8e4457bdba7aeaa52d",
+  "config_hash": "",
+  "calc_version": "v5.0",
+  "parameters_snapshot": {
+    "accounting_date": "2025-06-15",
+    "power_data": {
+      "Total_GWh": 80.9,
+      "Coal_GWh": 77.1,
+      "Wind_GWh": 2.9,
+      "Solar_GWh": 0.9
+    },
+    "region": "cn-east-shanghai",
+    "mode": "batch",
+    "scenarios": [
+      "Office",
+      "Residential",
+      "Commercial",
+      "Highway"
+    ]
+  },
+  "result_summary": {},
+  "intermediate_checkpoints": [
+    {
+      "step_name": "v5_initialization",
+      "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "output_hash": "d91a6a566faef7d6a7aafad78a80c14e095886f8e686853b6297d6bfb9ffacb9"
+    },
+    {
+      "step_name": "cef_curve_generated",
+      "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "output_hash": "ea68df41c15d31bc8d5407f6300b9394bc59b820a5fbad3f7daab5d48c6e31c9"
+    },
+    {
+      "step_name": "forecast_generated",
+      "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "output_hash": "8dc6cdf7edfa612a70744b867b1162cf69b1599d0d98b556798d58e0ea47f427"
+    },
+    {
+      "step_name": "batch_Office_complete",
+      "input_hash": "131ce3a939fae3c329de2badb8e631499c208ff840378ecfdaad96340755b4b6",
+      "output_hash": "9d05362c26e227ab57548bc2b40d4c34c6ef0732aca20d5e49630359a39ce37d"
+    },
+    {
+      "step_name": "batch_Residential_complete",
+      "input_hash": "64e82c09a13bd3b757c94a7cd1a773f8aadcba24c6c982d076b8c53f5c8b52c6",
+      "output_hash": "9c7b9fc19d190963a7e1d5a5658c59eb001353b7d7756b9de9c3315a9638ec88"
+    },
+    {
+      "step_name": "batch_Commercial_complete",
+      "input_hash": "efaf87caa736f9fc77a8a3b038513028fd9ae2da4ad80dad09a05176647b73ef",
+      "output_hash": "e252807ee9e1f6825efca1ca3dc8f3b6ebb3e3aa22b264624d471c881d795797"
+    },
+    {
+      "step_name": "batch_Highway_complete",
+      "input_hash": "0857523fa6bcf138224983c176b3e7358a9d23332c838591d4f9afaf9d525524",
+      "output_hash": "4c075cb1b0a066172c02b7bf6391b4ec8b04cfeca90fb04246927c5cc04f24f7"
+    },
+    {
+      "step_name": "summary_built",
+      "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "output_hash": "9a1aa96f70030a3433c1e219455746ce3de5b22ecc1a74ce92aae3c50939fb41"
+    }
+  ],
+  "result_hash": ""
+}

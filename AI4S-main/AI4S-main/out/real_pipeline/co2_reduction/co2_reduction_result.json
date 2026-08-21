@@ -1,0 +1,17 @@
+{
+  "n_sessions": 105,
+  "regions": 1,
+  "shift_window_hours": 8,
+  "total_baseline_co2_kg": 180.558557,
+  "total_actual_co2_kg": 129.675951,
+  "total_saved_co2_kg": 50.882606,
+  "aggregate_reduction_pct": 28.1807,
+  "mean_session_reduction_pct": 21.1283,
+  "median_session_reduction_pct": 20.9302,
+  "ci_95": [
+    0.0,
+    50.3974
+  ],
+  "target_pct": 20.0,
+  "status": "PASS"
+}

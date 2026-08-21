@@ -1,0 +1,83 @@
+{
+  "network_config": {
+    "organizations": [
+      {
+        "name": "Org1",
+        "msp_id": "Org1MSP",
+        "ca_cert_hash": "f7b2a6aa806ddde237c721e9f8160ff9efeff796ce14b6cc6e990c84611ec0b5",
+        "peer_endpoint": "peer0.org1.example.com:7051",
+        "orderer_endpoint": "orderer.example.com:7050"
+      },
+      {
+        "name": "Org2",
+        "msp_id": "Org2MSP",
+        "ca_cert_hash": "45cabdcface2bb964b6fcea094acf7f4f4d472dc3ae67941fbea93dbd6348197",
+        "peer_endpoint": "peer0.org2.example.com:9051",
+        "orderer_endpoint": "orderer.example.com:7050"
+      }
+    ],
+    "channel": {
+      "channel_name": "carbontrace",
+      "organizations": [
+        {
+          "name": "Org1",
+          "msp_id": "Org1MSP",
+          "ca_cert_hash": "f7b2a6aa806ddde237c721e9f8160ff9efeff796ce14b6cc6e990c84611ec0b5",
+          "peer_endpoint": "peer0.org1.example.com:7051",
+          "orderer_endpoint": "orderer.example.com:7050"
+        },
+        {
+          "name": "Org2",
+          "msp_id": "Org2MSP",
+          "ca_cert_hash": "45cabdcface2bb964b6fcea094acf7f4f4d472dc3ae67941fbea93dbd6348197",
+          "peer_endpoint": "peer0.org2.example.com:9051",
+          "orderer_endpoint": "orderer.example.com:7050"
+        }
+      ],
+      "creation_time": "2026-08-04T10:30:45.024013+00:00",
+      "block_height": 1
+    },
+    "chaincode": {
+      "name": "carboncc",
+      "version": "1.0",
+      "language": "golang",
+      "policy": "AND('Org1MSP.peer','Org2MSP.peer')"
+    }
+  },
+  "transactions_submitted": 10,
+  "transactions_valid": 10,
+  "query_results": [
+    {
+      "tx_id": "210ca034c82d8ae3ad94273cea3340b9eda161891d2e5a51fc72e080f3efec52",
+      "query_status": "FOUND",
+      "block_height": 1,
+      "payload_hash": "762abf2f2e2ac784caf675a82d587f1ba01a2d4077a8d55a30fd4d9410e5543c"
+    },
+    {
+      "tx_id": "d96cd5c3d198f47232591d341c9773d8e461f0162b585d3381bbc2c75c638c8d",
+      "query_status": "FOUND",
+      "block_height": 2,
+      "payload_hash": "22beb1474b6589b55fd0ac8f20598d941d040bc4a82e7c39af0ba0d95768d1c7"
+    },
+    {
+      "tx_id": "8dbba2ea8a957ff6abcb8d3334756216d00718b9cb2c281fae33e9bf0ce10f85",
+      "query_status": "FOUND",
+      "block_height": 3,
+      "payload_hash": "1d2f45e099f5d8adffd65458fda6654dc5fdae25a4aca4607c2d9a12cad847cd"
+    }
+  ],
+  "ledger_verification": {
+    "valid": true,
+    "broken_index": null,
+    "reason": "ok"
+  },
+  "endorsement_test": {
+    "policy": "AND('Org1MSP.peer','Org2MSP.peer')",
+    "test": "双组织背书(AND)",
+    "org1_endorsed": true,
+    "org2_endorsed": true,
+    "status": "VALID"
+  },
+  "block_height": 11,
+  "status": "PASS"
+}

@@ -1,0 +1,267 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0
+rootdir: /Users/agiuser/Documents/Code/AI4S
+configfile: pytest.ini
+testpaths: tests, ev_charging/recsys/tests
+plugins: anyio-4.12.1, cov-7.1.0
+collected 747 items
+
+tests/test_block_ledger.py ..........                                    [  1%]
+tests/test_charging_env.py .......                                       [  2%]
+tests/test_conversion.py .........                                       [  3%]
+tests/test_credit_contract.py .........                                  [  4%]
+tests/test_dashboard_data.py ......                                      [  5%]
+tests/test_dual_track_cef.py .................................           [  9%]
+tests/test_integration.py FEEEEEEEEE.FF.F                                [ 11%]
+tests/test_ledger_anchor.py .....                                        [ 12%]
+tests/test_literature.py .......                                         [ 13%]
+tests/test_merkle.py ...................                                 [ 16%]
+tests/test_numerical_benchmarks.py ....F.FFFF                            [ 17%]
+tests/test_pedersen.py ...........                                       [ 18%]
+tests/test_physical_models.py .......................................... [ 24%]
+....................................                                     [ 29%]
+tests/test_points_ledger.py .........                                    [ 30%]
+tests/test_points_service.py F.FFF..                                     [ 31%]
+tests/test_range_proof.py ..........                                     [ 32%]
+tests/test_recsys_full.py ......................F..........F............ [ 38%]
+..............                                                           [ 40%]
+tests/test_recsys_integration.py .............FFFFF                      [ 43%]
+tests/test_redemption_catalog.py .........                               [ 44%]
+tests/test_report_io.py .........                                        [ 45%]
+tests/test_rl_strategy.py .....                                          [ 46%]
+tests/test_run_batch_lca.py ......                                       [ 47%]
+tests/test_statistical.py ........                                       [ 48%]
+tests/test_task3_e2e.py ..                                               [ 48%]
+tests/test_v4_trust_credit.py .......................................... [ 54%]
+F.F....                                                                  [ 55%]
+tests/test_v5_modules.py ........FFF.............FF..                    [ 58%]
+tests/test_v5_uk.py sss                                                  [ 59%]
+tests/test_verify_chain.py ...                                           [ 59%]
+tests/test_zk_assertion.py .........                                     [ 60%]
+ev_charging/recsys/tests/test_api_user_id.py ......FFFFFF.               [ 62%]
+ev_charging/recsys/tests/test_chat_nanobot.py FF                         [ 62%]
+ev_charging/recsys/tests/test_cold_start.py ............................ [ 66%]
+....                                                                     [ 67%]
+ev_charging/recsys/tests/test_dialogue_adapter.py ......                 [ 67%]
+ev_charging/recsys/tests/test_e2e_llm.py ......                          [ 68%]
+ev_charging/recsys/tests/test_envelope.py ..............                 [ 70%]
+ev_charging/recsys/tests/test_feature_extractor.py ..................... [ 73%]
+......                                                                   [ 74%]
+ev_charging/recsys/tests/test_feedback.py .....................          [ 76%]
+ev_charging/recsys/tests/test_feedback_aggregator.py ................... [ 79%]
+                                                                         [ 79%]
+ev_charging/recsys/tests/test_feedback_collectors.py ..............      [ 81%]
+ev_charging/recsys/tests/test_feedback_monitor.py ............           [ 82%]
+ev_charging/recsys/tests/test_observability.py ...........               [ 84%]
+ev_charging/recsys/tests/test_optimizer_time.py .....                    [ 85%]
+ev_charging/recsys/tests/test_orchestrator_profile.py ....F......FF....  [ 87%]
+ev_charging/recsys/tests/test_orchestrator_user_id.py .                  [ 87%]
+ev_charging/recsys/tests/test_p3_5_proactive_wiring.py ..F               [ 87%]
+ev_charging/recsys/tests/test_p5_1_infra.py ...                          [ 88%]
+ev_charging/recsys/tests/test_preference_fusion.py ......                [ 89%]
+ev_charging/recsys/tests/test_profile.py ........                        [ 90%]
+ev_charging/recsys/tests/test_profile_api.py ........                    [ 91%]
+ev_charging/recsys/tests/test_profile_manager.py ..................      [ 93%]
+ev_charging/recsys/tests/test_segmenter.py ...............               [ 95%]
+ev_charging/recsys/tests/test_storage.py ......................          [ 98%]
+ev_charging/recsys/tests/test_strategy.py .......F..                     [100%]
+
+==================================== ERRORS ====================================
+____ ERROR at setup of TestOutputColumns.test_all_required_columns_present _____
+E   ModuleNotFoundError: No module named 'api'
+________ ERROR at setup of TestIntensityRanges.test_gen_intensity_range ________
+E   ModuleNotFoundError: No module named 'api'
+____ ERROR at setup of TestIntensityRanges.test_consumption_intensity_range ____
+E   ModuleNotFoundError: No module named 'api'
+________ ERROR at setup of TestIntensityRanges.test_mef_intensity_range ________
+E   ModuleNotFoundError: No module named 'api'
+______ ERROR at setup of TestSavedCarbonPositive.test_saved_gen_positive _______
+E   ModuleNotFoundError: No module named 'api'
+__ ERROR at setup of TestSavedCarbonPositive.test_saved_consumption_positive ___
+E   ModuleNotFoundError: No module named 'api'
+_______ ERROR at setup of TestCreditGradeDiversity.test_grades_are_valid _______
+E   ModuleNotFoundError: No module named 'api'
+____ ERROR at setup of TestCreditGradeDiversity.test_ci_width_ratio_present ____
+E   ModuleNotFoundError: No module named 'api'
+_ ERROR at setup of TestCreditGradeDiversity.test_additionality_column_present _
+E   ModuleNotFoundError: No module named 'api'
+=================================== FAILURES ===================================
+/Users/agiuser/Documents/Code/AI4S/carbon_trust/engine/cef_curve.py:607: NameError: name 'AIR_TEMP_REF_K' is not defined
+/Users/agiuser/Documents/Code/AI4S/tests/test_integration.py:200: KeyError: 'proof_status'
+/Users/agiuser/Documents/Code/AI4S/tests/test_integration.py:207: KeyError: 'proof_status'
+/Users/agiuser/Documents/Code/AI4S/tests/test_integration.py:218: TypeError: create_green_ratio_assertion() got an unexpected keyword argument 'nonce'
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py:79: AssertionError:
+/Users/agiuser/Documents/Code/AI4S/carbon_trust/engine/cef_curve.py:607: NameError: name 'AIR_TEMP_REF_K' is not defined
+/Users/agiuser/Documents/Code/AI4S/carbon_trust/engine/cef_curve.py:607: NameError: name 'AIR_TEMP_REF_K' is not defined
+/Users/agiuser/Documents/Code/AI4S/carbon_trust/engine/cef_curve.py:607: NameError: name 'AIR_TEMP_REF_K' is not defined
+/Users/agiuser/Documents/Code/AI4S/carbon_trust/engine/cef_curve.py:607: NameError: name 'AIR_TEMP_REF_K' is not defined
+/Users/agiuser/Documents/Code/AI4S/tests/test_points_service.py:30: AssertionError: assert False
+/Users/agiuser/Documents/Code/AI4S/tests/test_points_service.py:44: AssertionError: assert False
+/Users/agiuser/Documents/Code/AI4S/tests/test_points_service.py:55: AssertionError: assert False
+/Users/agiuser/Documents/Code/AI4S/tests/test_points_service.py:65: KeyError: 'error'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_full.py:282: KeyError: 'cost_weight'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_full.py:418: AssertionError: assert ''
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py:235: TypeError: recommend() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py:250: TypeError: recommend() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py:265: TypeError: recommend() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py:287: TypeError: recommend() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/tests/test_recsys_integration.py:305: TypeError: recommend() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/tests/test_v4_trust_credit.py:633: ModuleNotFoundError: No module named 'data_sources'
+/Users/agiuser/Documents/Code/AI4S/tests/test_v4_trust_credit.py:661: ModuleNotFoundError: No module named 'data_sources'
+/Users/agiuser/Documents/Code/AI4S/infrastructure/data_sources/load_profiles.py:94: ModuleNotFoundError: No module named 'data_sources'
+/Users/agiuser/Documents/Code/AI4S/infrastructure/data_sources/load_profiles.py:94: ModuleNotFoundError: No module named 'data_sources'
+/Users/agiuser/Documents/Code/AI4S/infrastructure/data_sources/load_profiles.py:94: ModuleNotFoundError: No module named 'data_sources'
+/Users/agiuser/Documents/Code/AI4S/tests/test_v5_modules.py:348: ModuleNotFoundError: No module named 'infrastructure.data_sources.realtime_source'
+/Users/agiuser/Documents/Code/AI4S/tests/test_v5_modules.py:356: ModuleNotFoundError: No module named 'infrastructure.data_sources.realtime_source'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/starlette/datastructures.py:676: AttributeError: 'State' object has no attribute 'stations'
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_chat_nanobot.py:34: TypeError: chat() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_chat_nanobot.py:62: TypeError: chat() missing 1 required positional argument: 'request'
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_orchestrator_profile.py:117: AssertionError: get_or_create 未被调用或 user_id 不对
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_orchestrator_profile.py:236: AssertionError: assert None == 'frank'
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_orchestrator_profile.py:264: AssertionError: fuse_weights 未被调用
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_p3_5_proactive_wiring.py:106: AssertionError: CI provider 失败时 proactive 应为空
+/Users/agiuser/Documents/Code/AI4S/ev_charging/recsys/tests/test_strategy.py:150: AssertionError: assert 'STG-905d4bf5737bb41d29087fe7' == 'STG-51900ba2981aa03acfac7fdc'
+=============================== warnings summary ===============================
+.venv/lib/python3.9/site-packages/urllib3/__init__.py:35
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+    warnings.warn(
+
+tests/test_integration.py::TestFullPipeline::test_pipeline_runs_no_exception
+  /Users/agiuser/Documents/Code/AI4S/tests/test_integration.py:23: DeprecationWarning: generate_dynamic_carbon_curve is deprecated since v5.0 and will be removed in v6.0. Use generate_realtime_carbon_curve instead for 288-point 5-minute resolution curves.
+    cef_df = generate_dynamic_carbon_curve(mock_weather_june, nbs_stats_june, 15)
+
+tests/test_numerical_benchmarks.py::TestEnergyConservation::test_energy_balance_single_step
+  /Users/agiuser/Documents/Code/AI4S/tests/test_numerical_benchmarks.py:105: DeprecationWarning: generate_dynamic_carbon_curve is deprecated since v5.0 and will be removed in v6.0. Use generate_realtime_carbon_curve instead for 288-point 5-minute resolution curves.
+    cef_df = generate_dynamic_carbon_curve(mock_weather_june, nbs_stats_june, 15)
+
+tests/test_numerical_benchmarks.py::TestCarbonFlowFractions::test_fractions_sum_to_one
+  /Users/agiuser/Documents/Code/AI4S/tests/test_numerical_benchmarks.py:141: DeprecationWarning: generate_dynamic_carbon_curve is deprecated since v5.0 and will be removed in v6.0. Use generate_realtime_carbon_curve instead for 288-point 5-minute resolution curves.
+    cef_df = generate_dynamic_carbon_curve(mock_weather_june, nbs_stats_june, 15)
+
+tests/test_numerical_benchmarks.py::TestGreenRatioBounds::test_green_ratio_in_0_1
+  /Users/agiuser/Documents/Code/AI4S/tests/test_numerical_benchmarks.py:154: DeprecationWarning: generate_dynamic_carbon_curve is deprecated since v5.0 and will be removed in v6.0. Use generate_realtime_carbon_curve instead for 288-point 5-minute resolution curves.
+    cef_df = generate_dynamic_carbon_curve(mock_weather_june, nbs_stats_june, 15)
+
+tests/test_numerical_benchmarks.py::TestCarbonFlowSourceSum::test_source_cef_reconstruction
+  /Users/agiuser/Documents/Code/AI4S/tests/test_numerical_benchmarks.py:165: DeprecationWarning: generate_dynamic_carbon_curve is deprecated since v5.0 and will be removed in v6.0. Use generate_realtime_carbon_curve instead for 288-point 5-minute resolution curves.
+    cef_df = generate_dynamic_carbon_curve(mock_weather_june, nbs_stats_june, 15)
+
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+tests/test_v5_modules.py::TestForecaster::test_forecast_24h_structure
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_health
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_health returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_llm_chat
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_llm_chat returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_intent_parser
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_intent_parser returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_narrator
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_narrator returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_tool_registry
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_tool_registry returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+ev_charging/recsys/tests/test_e2e_llm.py::test_orchestrator
+  /Users/agiuser/Documents/Code/AI4S/.venv/lib/python3.9/site-packages/_pytest/python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but ev_charging/recsys/tests/test_e2e_llm.py::test_orchestrator returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_integration.py::TestFullPipeline::test_pipeline_runs_no_exception
+FAILED tests/test_integration.py::TestZKP::test_zkp_above_threshold - KeyErro...
+FAILED tests/test_integration.py::TestZKP::test_zkp_below_threshold - KeyErro...
+FAILED tests/test_integration.py::TestZKP::test_zkp_commitment_deterministic
+FAILED tests/test_numerical_benchmarks.py::TestResidualWeightedCEF::test_residual_weighted_cef
+FAILED tests/test_numerical_benchmarks.py::TestEnergyConservation::test_energy_balance_single_step
+FAILED tests/test_numerical_benchmarks.py::TestCarbonFlowFractions::test_fractions_sum_to_one
+FAILED tests/test_numerical_benchmarks.py::TestGreenRatioBounds::test_green_ratio_in_0_1
+FAILED tests/test_numerical_benchmarks.py::TestCarbonFlowSourceSum::test_source_cef_reconstruction
+FAILED tests/test_points_service.py::TestBalance::test_balance_envelope_shape
+FAILED tests/test_points_service.py::TestCatalog::test_catalog_envelope - Ass...
+FAILED tests/test_points_service.py::TestRedeem::test_redeem_success_appends_ledger
+FAILED tests/test_points_service.py::TestRedeem::test_redeem_insufficient_2004
+FAILED tests/test_recsys_full.py::TestIntentParserFallback::test_to_optimizer_params
+FAILED tests/test_recsys_full.py::TestProactiveEngine::test_proactive_generates_suggestions
+FAILED tests/test_recsys_integration.py::TestRecommendAPI::test_recommend_returns_valid_response
+FAILED tests/test_recsys_integration.py::TestRecommendAPI::test_recommend_receipt_id_deterministic
+FAILED tests/test_recsys_integration.py::TestRecommendAPI::test_recommend_includes_required_fields
+FAILED tests/test_recsys_integration.py::TestRecommendAPI::test_recommend_no_stations_returns_404
+FAILED tests/test_recsys_integration.py::TestRecommendAPI::test_recommend_traceability_completeness
+FAILED tests/test_v4_trust_credit.py::TestDataSources::test_mee_annual_source
+FAILED tests/test_v4_trust_credit.py::TestDataSources::test_hybrid_source_fallback
+FAILED tests/test_v5_modules.py::TestLoadProfiles::test_288_points_output - M...
+FAILED tests/test_v5_modules.py::TestLoadProfiles::test_monthly_total_consistency
+FAILED tests/test_v5_modules.py::TestLoadProfiles::test_hourly_backward_compat
+FAILED tests/test_v5_modules.py::TestIntegration::test_realtime_source_factory
+FAILED tests/test_v5_modules.py::TestIntegration::test_region_registry - Modu...
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestRecommendWithUserIdUsesProfile::test_carbon_heavy_profile_raises_carbon_weight
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestRecommendWithUserIdUsesProfile::test_cost_heavy_profile_raises_cost_weight
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestRecommendWithUserIdUsesProfile::test_cross_request_hits_same_profile
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestRecommendWithoutUserId::test_no_user_id_uses_request_weights
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestRecommendWithoutUserId::test_no_user_id_no_crash
+FAILED ev_charging/recsys/tests/test_api_user_id.py::TestUserIdHashedBeforeInternalUse::test_user_hash_in_response_not_plaintext
+FAILED ev_charging/recsys/tests/test_chat_nanobot.py::test_nanobot_branch_carries_tools_used
+FAILED ev_charging/recsys/tests/test_chat_nanobot.py::test_nanobot_missing_tools_used_does_not_fall_back
+FAILED ev_charging/recsys/tests/test_orchestrator_profile.py::TestChatLoadsProfile::test_loads_profile_when_user_and_store
+FAILED ev_charging/recsys/tests/test_orchestrator_profile.py::TestUserIdPropagated::test_user_id_in_profile_load
+FAILED ev_charging/recsys/tests/test_orchestrator_profile.py::TestProfileWeightsInjected::test_fuse_weights_called
+FAILED ev_charging/recsys/tests/test_p3_5_proactive_wiring.py::test_chat_proactive_empty_when_ci_provider_fails
+FAILED ev_charging/recsys/tests/test_strategy.py::test_strategy_id_deterministic
+ERROR tests/test_integration.py::TestOutputColumns::test_all_required_columns_present
+ERROR tests/test_integration.py::TestIntensityRanges::test_gen_intensity_range
+ERROR tests/test_integration.py::TestIntensityRanges::test_consumption_intensity_range
+ERROR tests/test_integration.py::TestIntensityRanges::test_mef_intensity_range
+ERROR tests/test_integration.py::TestSavedCarbonPositive::test_saved_gen_positive
+ERROR tests/test_integration.py::TestSavedCarbonPositive::test_saved_consumption_positive
+ERROR tests/test_integration.py::TestCreditGradeDiversity::test_grades_are_valid
+ERROR tests/test_integration.py::TestCreditGradeDiversity::test_ci_width_ratio_present
+ERROR tests/test_integration.py::TestCreditGradeDiversity::test_additionality_column_present
+= 40 failed, 695 passed, 3 skipped, 26 warnings, 9 errors in 1213.73s (0:20:13) =

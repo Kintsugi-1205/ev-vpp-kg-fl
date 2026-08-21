@@ -1,0 +1,67 @@
+{
+  "retrieved_at_utc": "2026-08-13T14:47:03.547748+00:00",
+  "regions": [
+    "City of Edinburgh"
+  ],
+  "date_range": {
+    "start": "2024-08-01",
+    "end": "2024-09-01"
+  },
+  "acceleration": {
+    "host": "darwin",
+    "cpu_count": 10,
+    "threads": 9,
+    "mps_available": false
+  },
+  "artifacts": [
+    {
+      "url": "https://hf-mirror.com/datasets/djordjebatic/GridCharge/resolve/main/carbon_mix/City%20of%20Edinburgh/charging_infrastructure.csv",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/gridcharge/City of Edinburgh/charging_infrastructure.csv",
+      "bytes": 34123,
+      "sha256": "e81311d2e37afdc2fe1940785d7837133778221dfe1ea1902dcec69e279a5c30",
+      "cached": false
+    },
+    {
+      "url": "https://hf-mirror.com/datasets/djordjebatic/GridCharge/resolve/main/carbon_mix/City%20of%20Edinburgh/sessions_mix/50344_1.csv",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/gridcharge/City of Edinburgh/sessions_mix/50344_1.csv",
+      "bytes": 178952,
+      "sha256": "1ccb50863b18bb3fad2f696914bc2d861d2fb79935e08452ce57ac58ae362ab5",
+      "cached": false
+    },
+    {
+      "url": "https://hf-mirror.com/datasets/djordjebatic/GridCharge/resolve/main/carbon_mix/City%20of%20Edinburgh/sessions_mix/50344_2.csv",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/gridcharge/City of Edinburgh/sessions_mix/50344_2.csv",
+      "bytes": 168985,
+      "sha256": "60f66626ac2523371e65cce98ed94d8d41bd237cca9b0fa5a3560975297d64c5",
+      "cached": false
+    },
+    {
+      "url": "https://hf-mirror.com/datasets/djordjebatic/GridCharge/resolve/main/carbon_mix/City%20of%20Edinburgh/sessions_mix/50345_1.csv",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/gridcharge/City of Edinburgh/sessions_mix/50345_1.csv",
+      "bytes": 130523,
+      "sha256": "695f0bb58e9f3d726510a4915b09f16e5e7f783a568c4de4c1287af8142e3dd8",
+      "cached": false
+    },
+    {
+      "url": "https://api.carbonintensity.org.uk/intensity/...",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/neso/neso_carbon_intensity.csv",
+      "bytes": 45858,
+      "sha256": "af03e63958c62cbd497ada62a8328c757c46df04e675383dcb1bf57d0be7f5c8",
+      "rows": 1536
+    },
+    {
+      "url": "https://api.carbonintensity.org.uk/generation/...",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/neso/neso_generation_mix.csv",
+      "bytes": 86115,
+      "sha256": "1455060f566c2e6b9921e199759516eebae50e01ec1e6e7d9e5a1d82fdb7ffde",
+      "rows": 1536
+    },
+    {
+      "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?start=20240801&end=20240901&latitude=55.95&longitude=-3.18&community=RE&parameters=WS10M%2CWS50M%2CWD10M%2CALLSKY_SFC_SW_DWN%2CCLRSKY_SFC_SW_DWN%2CT2M%2CRH2M%2CPS%2CCLOUD_AMT&format=JSON",
+      "path": "/Users/cyyc0310/Code/ai4s/AI4S/out/real_pipeline/raw/nasa/nasa_weather_hourly.csv",
+      "bytes": 59226,
+      "sha256": "3af165df8b454290860e93de53245c79e34ab392059bc88c332f2b321991e68a",
+      "rows": 768
+    }
+  ]
+}

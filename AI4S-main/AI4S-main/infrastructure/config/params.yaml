@@ -1,0 +1,338 @@
+# VPP-EV LCA Configuration Parameters v6.0
+# ==========================================
+# All hardcoded parameters extracted from lca_12.py
+# Sections correspond to logical groupings in the source code
+# Literature references are preserved as comments
+# v5.0: Added 5-min real-time resolution, multi-region support, streaming grading
+# v6.0: UK hybrid carbon model, cleaned up unused sections
+
+version: "6.0"
+
+# --- 1. Coal Direct Emission Factor ---
+# Source: ICCT 2025 national average 775 g/kWh
+# East China Grid has high share of ultra-supercritical units
+coal_direct_cef: 775  # g CO2/kWh
+
+# --- 3. Scenario Configuration ---
+# Per-scenario grid loss base, battery reference resistance, and reference temperature
+scenario_configs:
+  Office:
+    grid_loss_base: 0.05
+    r_batt_ref: 0.045
+    r_batt_temp_ref: 25.0
+  Residential:
+    grid_loss_base: 0.06
+    r_batt_ref: 0.050
+    r_batt_temp_ref: 25.0
+  Commercial:
+    grid_loss_base: 0.05
+    r_batt_ref: 0.040
+    r_batt_temp_ref: 25.0
+  Highway:
+    grid_loss_base: 0.03
+    r_batt_ref: 0.035
+    r_batt_temp_ref: 25.0
+
+# --- 4. EV Battery Capacity ---
+# Typical EV battery capacity for SOC estimation
+ev_battery_capacity_kwh: 60.0
+
+# --- 5. Wind Power Physical Parameters ---
+# Phase 1b: Wind speed height extrapolation and air density correction
+wind_params:
+  hub_height: 100.0           # Typical onshore turbine hub height (m)
+  measurement_height: 10.0    # NASA WS10M measurement height (m)
+  shear_alpha: 0.14           # Power law wind shear exponent (open terrain)
+  air_density_ref: 1.225      # Standard air density kg/m3 (15C, sea level)
+  air_temp_ref_k: 288.15      # Reference temperature 15C (K)
+  # Turbine power curve thresholds
+  cut_in_speed: 3.0           # m/s
+  rated_speed: 12.0           # m/s
+  cut_out_speed: 25.0         # m/s
+
+# --- 6. PV Physical Parameters ---
+# Phase 1d: PV temperature degradation + system efficiency
+pv_params:
+  temp_coeff: -0.004          # Crystalline silicon temperature coefficient -0.4%/C (IEC 61853)
+  stc_temp: 25.0              # Standard test condition temperature (C)
+  system_eff: 0.89            # Inverter 96% x wiring 98% x soiling 94%
+
+# --- 7. BMS Thermal Management Parameters ---
+# Phase 1c: Battery thermal management system energy consumption
+bms_params:
+  cooling_base_kw: 0.5        # Base cooling power (kW, liquid cooling pump + fan)
+  cooling_temp_threshold: 30.0  # Temperature threshold for enhanced cooling (C)
+  cooling_temp_scale: 0.15      # Additional power per degree above threshold (kW/C)
+
+# --- 8. Residual Load Decomposition (Generation Side) ---
+# Non-wind/solar generation split (2024 East China Grid data)
+residual_load_mix:
+  coal:
+    share: 0.72
+    cef_direct: 775           # g/kWh
+    upstream_factor: 1.10
+  gas:
+    share: 0.16
+    cef_direct: 400           # g/kWh
+    upstream_factor: 1.15
+  nuclear:
+    share: 0.08
+    cef_direct: 12            # g/kWh
+    upstream_factor: 1.05
+  hydro:
+    share: 0.04
+    cef_direct: 20            # g/kWh
+    upstream_factor: 1.20
+  # Wind and solar lifecycle CEFs for generation-side AEF
+  wind_lifecycle_cef: 12.1    # 11 * 1.10 g/kWh
+  solar_lifecycle_cef: 44.0   # 40 * 1.10 g/kWh
+
+# --- 8b. UK Grid Power Mix (December 2022) ---
+# Source: UK National Grid ESO, December 2022
+# UK has zero coal, high wind and nuclear
+uk_residual_load_mix:
+  coal:
+    share: 0.0                # UK coal phase-out completed
+    cef_direct: 775
+    upstream_factor: 1.10
+  gas:
+    share: 0.38               # Main fossil fuel source
+    cef_direct: 400
+    upstream_factor: 1.15
+  nuclear:
+    share: 0.15               # Stable baseload (Sizewell, Hinkley Point)
+    cef_direct: 12
+    upstream_factor: 1.05
+  hydro:
+    share: 0.02               # Limited hydro resources
+    cef_direct: 20
+    upstream_factor: 1.20
+  biomass:
+    share: 0.05               # Drax power station
+    cef_direct: 200           # Biomass lifecycle CEF
+    upstream_factor: 1.10
+  wind:
+    share: 0.35               # High wind in winter (Scotland offshore)
+    cef_direct: 11
+    upstream_factor: 1.10
+  solar:
+    share: 0.01               # Very low in winter
+    cef_direct: 40
+    upstream_factor: 1.10
+  imports:
+    share: 0.04               # Interconnectors (France, Norway, Netherlands)
+    cef_direct: 150           # Mixed European grid
+    upstream_factor: 1.10
+  wind_lifecycle_cef: 12.1
+  solar_lifecycle_cef: 44.0
+
+# --- 11. Curtailment Rates ---
+# East China Grid 2024 (Source: National Energy Administration 2024)
+# Wind curtailment ~3-5%, Solar curtailment ~2-3%
+curtailment:
+  wind: 0.04                  # 4%
+  solar: 0.02                 # 2%
+
+# --- 12. Monte Carlo Uncertainty Quantification ---
+# 4-parameter joint perturbation, 1000 simulations per episode
+mc_params:
+  n_simulations: 1000
+  seed_base: 42               # Per-episode seed = seed_base + episode_id
+  distributions:
+    grid_loss:
+      type: triangular
+      low: 0.02
+      peak: 0.05
+      high: 0.08
+    r_batt:
+      type: normal
+      mu: 1.0
+      sigma: 0.10
+    mfg_factor:
+      type: lognormal
+      mu: 62.0                # kg CO2/kWh (Peiseler 2024)
+      sigma: 12.0
+    cef_coal:
+      type: normal
+      mu: 775.0               # g/kWh
+      sigma: 40.0
+    charger_eff:
+      type: uniform
+      low: -0.02
+      high: 0.02
+  # Clipping bounds for MC samples
+  bounds:
+    cef_coal: [700, 900]      # g/kWh
+    mfg_factor: [30, 120]     # kg CO2/kWh
+  # Coal fraction used in MC intensity decomposition
+  coal_frac_in_gen: 0.72      # Coal share in generation-side residual load
+  coal_frac_in_con: 0.55      # Coal share in consumption-side mix
+
+# --- 13. Credit Grading (CI-Width Based) ---
+# New grading scheme based on 95% CI width / mean ratio
+credit_grading:
+  grades:
+    A:
+      ci_width_mean_threshold: 0.10  # CI_width/mean < 0.10 (high confidence)
+      factor: 1.0
+    B:
+      ci_width_mean_threshold: 0.20  # CI_width/mean < 0.20 (moderate confidence)
+      factor: 0.7
+    C:
+      ci_width_mean_threshold: null  # CI_width/mean >= 0.20 (low confidence)
+      factor: 0.3
+
+# --- 14. Morris Global Sensitivity Analysis ---
+# Phase 2c: Standard trajectory design (Morris 1991)
+morris_params:
+  R: 10                       # Number of trajectories (standard Morris recommends R>=10)
+  P: 10                       # Discretization levels
+  delta: 0.6666666667         # 2/3, standard Morris delta
+  seed: 123                   # RNG seed for reproducibility
+  param_ranges:
+    grid_loss:
+      low: 0.02
+      high: 0.08
+    r_batt:                   # Multiplier
+      low: 0.8
+      high: 1.2
+    mfg_factor:               # kg CO2/kWh
+      low: 50.0
+      high: 74.0
+    cef_coal:                 # g/kWh
+      low: 758.0
+      high: 838.0
+    charger_eff_offset:
+      low: -0.03
+      high: 0.03
+  # Reference values for Morris model evaluation
+  cef_coal_ref: 775.0
+  charger_eff_ref: 0.93
+  batt_loss_frac_ref: 0.009
+
+# --- 15. LCA Core Parameters ---
+lca_params:
+  mfg_factor: 62.0            # Battery manufacturing emissions (kg CO2/kWh, Peiseler 2024)
+  cycle_life: 2000            # Battery cycle life
+  dod: 0.9                    # Depth of discharge
+  recycling_credit: 15.0      # Recycling credit (kg CO2/kWh)
+  grid_avg_sh: 420.0          # Shanghai grid average CEF fallback (g/kWh)
+  coal_baseline: 852.5        # 775 * 1.10, includes upstream (extraction + transport)
+  # Net manufacturing after recycling credit: 62 - 15 = 47 kgCO2/kWh
+
+# --- 16. Carbon Flow Tracing Source CEFs ---
+# Each power source's independent lifecycle CEF (g/kWh)
+source_cef:
+  coal: 852.5                 # 775 * 1.10
+  gas: 460.0                  # 400 * 1.15
+  nuclear: 12.6               # 12 * 1.05
+  hydro: 24.0                 # 20 * 1.20
+  wind: 12.1                  # 11 * 1.10
+  solar: 44.0                 # 40 * 1.10
+
+# --- 17. Data Sources ---
+data_sources:
+  grid_carbon:
+    primary: "electricitymap"  # or "mee_annual"
+    fallback: "nasa_kfactor"
+    electricitymap:
+      api_url: "https://api.electricitymap.org/v3/carbon-intensity/latest"
+      zone: "cn-east"
+      api_key_env: "ELECTRICITYMAP_API_KEY"  # Read from environment variable only
+    mee_annual:
+      shanghai_cef: 793.4     # g/kWh, from MEE 2025
+    nasa_kfactor:
+      base_url: "https://power.larc.nasa.gov/api/temporal/hourly/point"
+      longitude: 121.47
+      latitude: 31.23
+      timeout: 20
+  sustaingym:
+    moer:
+      api_base: "https://sgipsignal.com"
+      username_env: "SUSTAINGYM_USERNAME"
+      password_env: "SUSTAINGYM_PASSWORD"
+      zones:
+        - "SGIP_CAISO_PGE"
+        - "SGIP_CAISO_SCE"
+
+# --- 18. Hourly Load Profile ---
+# Typical East China Grid daily load shape (normalized to peak=1.0)
+# Peak: 10-12, 14-17; Valley: 0-6, 23
+hourly_load_profile:
+  values: [0.55, 0.50, 0.48, 0.47, 0.46, 0.48, 0.58, 0.70, 0.78, 0.85, 0.92, 0.95, 0.90, 0.88, 0.93, 0.97, 1.00, 0.95, 0.85, 0.78, 0.72, 0.65, 0.60, 0.55]
+
+# --- 20. Battery Physics ---
+# Arrhenius model for temperature-dependent resistance
+battery_physics:
+  ea_over_k: 1500             # Activation energy / Boltzmann constant (K)
+  # SOC correction parameters (LFP battery)
+  soc_correction_amplitude: 0.15   # +15% at SOC extremes
+  soc_center: 0.5
+  soc_normalization: 0.45     # Clip boundaries (0.05, 0.95) correspond to +15%
+  soc_clip_low: 0.05
+  soc_clip_high: 0.95
+  # Charger efficiency base values by type
+  charger_efficiency:
+    slow: 0.90                # Charger_Type_Code 1
+    fast: 0.94                # Charger_Type_Code 2
+    ultrafast: 0.96           # Charger_Type_Code 3
+    load_rate_penalty: 0.05   # (1 - load_rate)^2 coefficient
+    load_rate_clip_low: 0.1
+    load_rate_clip_high: 1.0
+
+# --- 21. Grid Loss Model ---
+grid_loss:
+  formula_constants:
+    base_weight: 0.4          # base_loss * (0.4 + 0.6 * load_factor^2)
+    variable_weight: 0.6
+
+# --- 24. NBS Power Statistics ---
+# Monthly power statistics (source: National Bureau of Statistics)
+# Note: Total only includes coal + wind + solar; nuclear/hydro/gas handled in residual load decomposition
+nbs_stats:
+  december:
+    Total_GWh: 70.3
+    Coal_GWh: 67.0
+    Wind_GWh: 1.8
+    Solar_GWh: 1.5
+  june:
+    Total_GWh: 80.9
+    Coal_GWh: 77.1
+    Wind_GWh: 2.1
+    Solar_GWh: 1.7
+
+# --- 25. Time Step Processing ---
+time_step:
+  max_dt_seconds: 60          # Maximum time step clip (seconds)
+  seconds_per_day: 86400      # Cross-midnight wraparound
+
+# --- 26. v5.0 Real-Time Configuration ---
+# Time resolution for real-time carbon calculations
+time_resolution: 5            # minutes (v5.0: 5-min resolution = 288 points/day)
+
+# Regional configuration file path
+region_config_file: "config/regions.yaml"
+
+# Real-time grading parameters
+realtime_grading:
+  streaming_ranker:
+    grade_thresholds: [0.30, 0.70]  # Top 30% → A, Mid 40% → B, Bottom 30% → C
+    daily_reset: true               # Reset ranking at midnight (region timezone)
+
+# Forecast parameters
+forecast:
+  short_term_horizon: 3       # hours (0-3h, use API built-in forecast)
+  medium_term_horizon: 12     # hours (3-12h, weather forecast + load model)
+  long_term_horizon: 24       # hours (12-24h, historical pattern matching)
+  confidence_level: 0.80      # 80% confidence interval
+
+# Cache settings
+cache:
+  ttl_seconds: 300            # 5-minute cache TTL for real-time data
+  max_size: 1000              # Maximum cached entries
+
+# Performance thresholds
+performance:
+  max_episode_processing_ms: 10   # Target: <10ms per episode (including MC)
+  max_batch_processing_s: 10      # Target: <10s for 100 episodes
+  max_memory_mb: 200              # Target: <200MB memory usage

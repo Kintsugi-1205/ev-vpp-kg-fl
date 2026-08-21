@@ -1,0 +1,161 @@
+{
+  "asr": {
+    "available": true,
+    "model": "faster-whisper",
+    "language": "zh-CN",
+    "n_phrases": 10,
+    "accuracy_pct": 100.0,
+    "target": 95.0,
+    "status": "PASS",
+    "details": [
+      {
+        "phrase": "帮我找一个低碳排放的充电桩",
+        "recognized": "帮我找一个低碳排放的充电桩",
+        "correct": true
+      },
+      {
+        "phrase": "导航到最近的充电站",
+        "recognized": "导航到最近的充电站",
+        "correct": true
+      },
+      {
+        "phrase": "显示当前电网碳强度",
+        "recognized": "显示当前电网碳强度",
+        "correct": true
+      },
+      {
+        "phrase": "推荐最便宜的充电时段",
+        "recognized": "推荐最便宜的充电时段",
+        "correct": true
+      },
+      {
+        "phrase": "设置明天早上充电",
+        "recognized": "设置明天早上充电",
+        "correct": true
+      },
+      {
+        "phrase": "显示充电进度",
+        "recognized": "显示充电进度",
+        "correct": true
+      },
+      {
+        "phrase": "调整充电功率",
+        "recognized": "调整充电功率",
+        "correct": true
+      },
+      {
+        "phrase": "取消充电预约",
+        "recognized": "取消充电预约",
+        "correct": true
+      },
+      {
+        "phrase": "查看碳积分余额",
+        "recognized": "查看碳积分余额",
+        "correct": true
+      },
+      {
+        "phrase": "显示AR导航路线",
+        "recognized": "显示AR导航路线",
+        "correct": true
+      }
+    ]
+  },
+  "tts": {
+    "available": true,
+    "model": "edge-tts",
+    "language": "zh-CN",
+    "n_phrases": 10,
+    "success_rate_pct": 100.0,
+    "avg_latency_ms": 817.63,
+    "target_success": 99.0,
+    "target_latency_ms": 1000.0,
+    "status": "PASS",
+    "details": [
+      {
+        "phrase": "帮我找一个低碳排放的充电桩",
+        "success": true,
+        "latency_ms": 794.24
+      },
+      {
+        "phrase": "导航到最近的充电站",
+        "success": true,
+        "latency_ms": 913.66
+      },
+      {
+        "phrase": "显示当前电网碳强度",
+        "success": true,
+        "latency_ms": 818.32
+      },
+      {
+        "phrase": "推荐最便宜的充电时段",
+        "success": true,
+        "latency_ms": 884.63
+      },
+      {
+        "phrase": "设置明天早上充电",
+        "success": true,
+        "latency_ms": 784.95
+      },
+      {
+        "phrase": "显示充电进度",
+        "success": true,
+        "latency_ms": 860.8
+      },
+      {
+        "phrase": "调整充电功率",
+        "success": true,
+        "latency_ms": 754.51
+      },
+      {
+        "phrase": "取消充电预约",
+        "success": true,
+        "latency_ms": 789.77
+      },
+      {
+        "phrase": "查看碳积分余额",
+        "success": true,
+        "latency_ms": 772.73
+      },
+      {
+        "phrase": "显示AR导航路线",
+        "success": true,
+        "latency_ms": 802.71
+      }
+    ]
+  },
+  "ar": {
+    "n_routes": 3,
+    "completion_rate_pct": 100.0,
+    "target": 100.0,
+    "ar_client_html": "/Users/cyyc0310/code/AI4S/out/real_pipeline/multimodal/ar_client_demo.html",
+    "status": "PASS",
+    "details": [
+      {
+        "station": "充电桩CP01",
+        "complete": true
+      },
+      {
+        "station": "充电桩CP02",
+        "complete": true
+      },
+      {
+        "station": "充电桩CP03",
+        "complete": true
+      }
+    ]
+  },
+  "e2e": {
+    "n_tasks": 10,
+    "success_rate_pct": 100.0,
+    "target": 90.0,
+    "status": "PASS"
+  },
+  "thresholds": {
+    "asr_accuracy": "≥95%",
+    "tts_success": "≥99%",
+    "tts_latency": "≤1000ms",
+    "ar_completion": "100%",
+    "e2e_success": "≥90%"
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,70 @@
+{
+  "accounting_date": "2025-06-15",
+  "created_at": "2026-06-16T12:41:43.655481+00:00",
+  "manifest_hash": "e6eceeb809a4614b928fbef93c4d4916d3f845abefa21e2cb6347d2bb1503bd0",
+  "grid_region": "cn-east-shanghai",
+  "data_sources": [
+    {
+      "source_name": "NBS_Power_Stats",
+      "source_type": "config",
+      "fetch_url": "manual_input",
+      "fetch_time": "2026-06-16T12:41:43.655510+00:00",
+      "data_hash": "e43e8a970b370b4e64f574bb78007a250898c425fbaedb1df39f2d3fea38c6f5",
+      "data_size_bytes": 72,
+      "metadata": {
+        "Total_GWh": 80.9,
+        "Coal_GWh": 77.1
+      }
+    },
+    {
+      "source_name": "NASA_POWER",
+      "source_type": "api",
+      "fetch_url": "https://power.larc.nasa.gov/api/temporal/hourly/point?start=202506&end=202506",
+      "fetch_time": "2026-06-16T12:41:50.122293+00:00",
+      "data_hash": "d829857eb1366e70be857a69886d1555af0d32681beab068afb93492c2e2b843",
+      "data_size_bytes": 936,
+      "metadata": {
+        "year": 2025,
+        "month": 6
+      }
+    },
+    {
+      "source_name": "EV_Dataset_Office",
+      "source_type": "file",
+      "fetch_url": "/Users/agiuser/Documents/Code/AI4S/data/EV_Dataset_Office.csv",
+      "fetch_time": "2026-06-16T12:41:54.369886+00:00",
+      "data_hash": "752d30adbb470a26cf03e0a9c5ce8e3a13f1830f74a5dede8cc7b2f58435eda9",
+      "data_size_bytes": 27529314,
+      "metadata": {}
+    },
+    {
+      "source_name": "EV_Dataset_Residential",
+      "source_type": "file",
+      "fetch_url": "/Users/agiuser/Documents/Code/AI4S/data/EV_Dataset_Residential.csv",
+      "fetch_time": "2026-06-16T12:41:54.382150+00:00",
+      "data_hash": "caa2cc4a51cba793f4157a5ff4373f78a870f7e051d1d9853cb0d6500272445c",
+      "data_size_bytes": 41018961,
+      "metadata": {}
+    },
+    {
+      "source_name": "EV_Dataset_Commercial",
+      "source_type": "file",
+      "fetch_url": "/Users/agiuser/Documents/Code/AI4S/data/EV_Dataset_Commercial.csv",
+      "fetch_time": "2026-06-16T12:41:54.399776+00:00",
+      "data_hash": "86c8c2a7bb27a2f11b2223b74df4aa566edd6fe76548f530358ef3a1a2c162e5",
+      "data_size_bytes": 37246826,
+      "metadata": {}
+    },
+    {
+      "source_name": "EV_Dataset_Highway",
+      "source_type": "file",
+      "fetch_url": "/Users/agiuser/Documents/Code/AI4S/data/EV_Dataset_Highway.csv",
+      "fetch_time": "2026-06-16T12:41:54.418521+00:00",
+      "data_hash": "e7c2218f698358311b953831e320e6d63a5248ce258d67b0be34ecfe4873229c",
+      "data_size_bytes": 39959694,
+      "metadata": {}
+    }
+  ],
+  "config_hash": "4807a0a30f1579a7905bbb68125d1473c3dea7af0b381d699fff7e4aa423d82a",
+  "calc_version": ""
+}

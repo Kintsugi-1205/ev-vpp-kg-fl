@@ -1,0 +1,38 @@
+{
+  "total_sessions": 105,
+  "total_points_issued": 0.0,
+  "ledger_total": 0.0,
+  "conservation_error": 0.0,
+  "conservation_status": "PASS",
+  "grade_stats": {
+    "A_green": {
+      "count": 85,
+      "points": 0.0,
+      "rate": 150
+    },
+    "B_shift": {
+      "count": 20,
+      "points": 0.0,
+      "rate": 80
+    }
+  },
+  "attacks": [
+    {
+      "attack": "duplicate_register",
+      "blocked": true
+    },
+    {
+      "attack": "replay_with_suffix",
+      "blocked": false,
+      "note": "不同ID允许注册"
+    },
+    {
+      "attack": "negative_savings",
+      "blocked": true,
+      "note": "代码验证负值被拒绝"
+    }
+  ],
+  "attacks_blocked": "2/3",
+  "attack_status": "PARTIAL",
+  "valid_until": "2027-12-31"
+}

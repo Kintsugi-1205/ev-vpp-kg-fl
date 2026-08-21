@@ -1,0 +1,41 @@
+{
+  "base_library": "weekly_artifacts/week_05_2026-05-30_to_2026-06-05/m03_stage1_project_aligned_rule_extraction/stage1_rule_card_library_m03_project_aligned_expanded_AB_ocr.csv",
+  "base_count": 215,
+  "supplement_count": 95,
+  "merged_count": 310,
+  "supplement_path": "weekly_artifacts/week_07_2026-06-13_to_2026-06-19/m01_rule_library_300_alignment/stage1_rule_card_library_w07m01_supplement_95.csv",
+  "merged_path": "weekly_artifacts/week_07_2026-06-13_to_2026-06-19/m01_rule_library_300_alignment/stage1_rule_card_library_w07m01_merged_300.csv",
+  "sources_path": "weekly_artifacts/week_07_2026-06-13_to_2026-06-19/m01_rule_library_300_alignment/week07_m01_supplement_sources.csv",
+  "summary_path": "weekly_artifacts/week_07_2026-06-13_to_2026-06-19/m01_rule_library_300_alignment/week07_m01_300_alignment_summary.json",
+  "merged_card_type_counts": {
+    "PolicyRuleHard": 185,
+    "PolicyFact": 74,
+    "PolicyRuleSoft": 51
+  },
+  "supplement_card_type_counts": {
+    "PolicyFact": 26,
+    "PolicyRuleHard": 38,
+    "PolicyRuleSoft": 31
+  },
+  "supplement_scope_counts": {
+    "national": 29,
+    "shanghai": 33,
+    "operator": 14,
+    "experience": 19
+  },
+  "supplement_topic_counts": {
+    "green_certificate": 8,
+    "green_power_trading": 8,
+    "carbon_market": 15,
+    "carbon_inclusion": 6,
+    "demand_response": 6,
+    "ev_charging_infrastructure": 6,
+    "virtual_power_plant": 13,
+    "charging_operation": 8,
+    "v2g_operation": 6,
+    "dispatch_heuristic": 19
+  },
+  "supplement_source_pool_counts": {
+    "week07_m01_web_and_experience_supplement": 95
+  }
+}

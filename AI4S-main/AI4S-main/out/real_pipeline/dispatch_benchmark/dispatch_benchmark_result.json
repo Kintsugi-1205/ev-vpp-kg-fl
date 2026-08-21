@@ -1,0 +1,25 @@
+{
+  "n_chargers": 20,
+  "n_grid_nodes": 10,
+  "concurrent_requests": 50,
+  "charger_fields_complete": true,
+  "node_fields_complete": true,
+  "charger_field_count": 10,
+  "node_field_count": 7,
+  "latency_stats": {
+    "avg_ms": 127.048,
+    "p50_ms": 128.365,
+    "p95_ms": 179.08,
+    "p99_ms": 181.777
+  },
+  "throughput_req_per_s": 393.55,
+  "errors": 0,
+  "error_rate_pct": 0.0,
+  "thresholds": {
+    "concurrent_req": "≥50",
+    "p95": "≤1min(60000ms)",
+    "p99": "≤3min(180000ms)",
+    "error_rate": "<0.1%"
+  },
+  "status": "PASS"
+}
