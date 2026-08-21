@@ -8,6 +8,10 @@
 
 # Rebuildable data and runtime artifacts
 /datasets/derived/
+# Keep unsplit source files out of ordinary Git; use the repository's sharded files instead.
+/datasets/source/shenzhen/UrbanEVST-EVCDP-v2/duration.csv
+/datasets/source/shenzhen/UrbanEVST-EVCDP-v2/s_price.csv
+/datasets/source/shenzhen/UrbanEVST-EVCDP-v2/volume.csv
 /artifacts/models/.work/
 /artifacts/**/*.tmp
 /artifacts/**/*.smoke.*
