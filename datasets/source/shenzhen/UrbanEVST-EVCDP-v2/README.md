@@ -1,5 +1,14 @@
 # UrbanEVST-EVCDP-v2 数据集说明
 
+> **重要交付要求：数据集必须恢复为原始 CSV 文件。** 当前仓库中的
+> `.part-*.csv` 仅是为适配 GitHub 文件大小限制而采用的存储布局，不是最终
+> 数据集形态。对外发布、交付、归档或交给依赖原始文件名的程序前，必须按
+> `shards.manifest.json` 中的 `parts` 顺序进行二进制拼接，恢复
+> `volume.csv`、`duration.csv`、`s_price.csv`、`e_price.csv` 和
+> `occupancy.csv`，并使用清单中的 `original_sha256` 完成校验。
+
+恢复完成后，应确认原始 CSV 文件存在且校验通过；不得把只包含分片文件的状态标记为完整数据集交付状态。
+
 ## 数据集用途
 
 本目录保存 UrbanEVST-EVCDP-v2 站点级时序数据，用于 EV-VPP 项目的外部评估、站点负荷预测和时空图模型验证。当前数据包含 8,760 个时间步和 1,682 个站点；实际读取时由 `vpp_kg.data.stgnn.load_st_data` 完成矩阵对齐和特征组装。
