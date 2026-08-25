@@ -1,0 +1,383 @@
+{
+  "schema_version": "ev-vpp-offline-fusion-2.0",
+  "scenario": {
+    "scenario_id": "evening-peak-demo-001",
+    "run_timestamp": "2026-08-25T20:00:00+08:00",
+    "user_id": "demo-user-001",
+    "energy_kwh": 26.0,
+    "initial_soc_percent": 30.0,
+    "temperature_c": 30.0,
+    "scenario_type": "Office",
+    "scenario_baseline_g_kwh": 570.0,
+    "coal_baseline_g_kwh": 793.4,
+    "minimum_power_ratio": 0.5,
+    "baseline_candidate_id": "baseline-peak-s001",
+    "optimizer_weights": {
+      "cost": 0.45,
+      "carbon": 0.45,
+      "time": 0.1
+    },
+    "preferred_hours": [
+      22
+    ],
+    "candidates": [
+      {
+        "candidate_id": "baseline-peak-s001",
+        "station_id": "S001",
+        "station_name": "世纪公园充电站",
+        "latitude": 31.215,
+        "longitude": 121.544,
+        "charger_type": "fast",
+        "rated_power_kw": 120.0,
+        "region": "shanghai_public",
+        "start_hour": 18,
+        "requested_power_kw": 60.0,
+        "forecast_load_kw": 120.0,
+        "grid_capacity_kw": 135.0,
+        "carbon_intensity_g_kwh": 480.0,
+        "green_ratio": 0.18
+      },
+      {
+        "candidate_id": "balanced-s002",
+        "station_id": "S002",
+        "station_name": "陆家嘴充电站",
+        "latitude": 31.2363,
+        "longitude": 121.5015,
+        "charger_type": "ultra_fast",
+        "rated_power_kw": 180.0,
+        "region": "shanghai_public",
+        "start_hour": 22,
+        "requested_power_kw": 60.0,
+        "forecast_load_kw": 80.0,
+        "grid_capacity_kw": 130.0,
+        "carbon_intensity_g_kwh": 240.0,
+        "green_ratio": 0.55
+      },
+      {
+        "candidate_id": "ai-low-carbon-s003",
+        "station_id": "S003",
+        "station_name": "南京路充电站",
+        "latitude": 31.235,
+        "longitude": 121.473,
+        "charger_type": "fast",
+        "rated_power_kw": 60.0,
+        "region": "shanghai_public",
+        "start_hour": 23,
+        "requested_power_kw": 60.0,
+        "forecast_load_kw": 100.0,
+        "grid_capacity_kw": 110.0,
+        "carbon_intensity_g_kwh": 180.0,
+        "green_ratio": 0.7
+      }
+    ],
+    "data_source": "integration/scenarios/evening_peak.json",
+    "data_kind": "synthetic_research_scenario"
+  },
+  "units": {
+    "power": "kW",
+    "energy": "kWh",
+    "carbon_intensity": "gCO2/kWh",
+    "carbon_mass": "kgCO2",
+    "currency": "CNY",
+    "time": "ISO-8601 with timezone / local hour"
+  },
+  "provenance": {
+    "mode": "offline_research_prototype",
+    "data": {
+      "source": "integration/scenarios/evening_peak.json",
+      "kind": "synthetic_research_scenario",
+      "alignment": "candidate_id/station_id/ISO-8601 time/kW/kWh/gCO2-per-kWh",
+      "forecast_source": "scenario_supplied_offline_forecast"
+    },
+    "modules": {
+      "recommendation": {
+        "name": "AI4S.ChargingOptimizer",
+        "path": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\AI4S-main\\AI4S-main\\ev_charging\\recsys\\optimizer.py",
+        "available": true,
+        "sha256_16": "785f0904b79bf523"
+      },
+      "grid_constraint": {
+        "name": "vpp_kg.ConstraintProjector",
+        "path": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\vpp_kg\\_rules_engine.py",
+        "available": true,
+        "sha256_16": "477e085e3bfaf9a9"
+      },
+      "carbon_accounting": {
+        "name": "AI4S.account_from_telemetry",
+        "path": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\AI4S-main\\AI4S-main\\carbon_trust\\engine\\realtime_engine.py",
+        "available": true,
+        "sha256_16": "fdbefab2320098dd"
+      },
+      "points": {
+        "name": "AI4S.carbon_to_points",
+        "path": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\AI4S-main\\AI4S-main\\carbon_trust\\credit\\points\\conversion.py",
+        "available": true,
+        "sha256_16": "8e93bb76f9e63c1d"
+      },
+      "trust": {
+        "name": "AI4S.BlockLedger",
+        "path": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\AI4S-main\\AI4S-main\\carbon_trust\\trust\\ledger\\block_ledger.py",
+        "available": true,
+        "sha256_16": "da3913db488670ad"
+      }
+    },
+    "boundaries": [
+      "No active KGv4 prediction checkpoint is available; load forecasts are scenario inputs.",
+      "The ledger is a local Merkle research ledger, not a production Fabric deployment.",
+      "Scenario data must not be described as observations of one real user or station unless externally aligned."
+    ]
+  },
+  "execution": {
+    "status": "complete",
+    "strict_mode": true,
+    "backends": {
+      "recommendation_and_carbon": "AI4S",
+      "grid_constraint": "vpp_kg.ConstraintProjector"
+    },
+    "degradation_events": []
+  },
+  "ai4s_rankings": [
+    {
+      "rank": 1,
+      "candidate_id": "ai-low-carbon-s003",
+      "station_id": "S003",
+      "station_name": "南京路充电站",
+      "start_hour": 23,
+      "cost_cny": 8.45,
+      "carbon_kg_proxy": 4.68,
+      "carbon_intensity_g_kwh": 180.0,
+      "green_ratio": 0.7,
+      "credit_grade": "A",
+      "score": 0.340833,
+      "period": "valley",
+      "is_pareto": true
+    },
+    {
+      "rank": 2,
+      "candidate_id": "balanced-s002",
+      "station_id": "S002",
+      "station_name": "陆家嘴充电站",
+      "start_hour": 22,
+      "cost_cny": 18.85,
+      "carbon_kg_proxy": 6.24,
+      "carbon_intensity_g_kwh": 240.0,
+      "green_ratio": 0.55,
+      "credit_grade": "B",
+      "score": 0.56,
+      "period": "flat",
+      "is_pareto": false
+    },
+    {
+      "rank": 3,
+      "candidate_id": "baseline-peak-s001",
+      "station_id": "S001",
+      "station_name": "世纪公园充电站",
+      "start_hour": 18,
+      "cost_cny": 29.25,
+      "carbon_kg_proxy": 12.48,
+      "carbon_intensity_g_kwh": 480.0,
+      "green_ratio": 0.18,
+      "credit_grade": "C",
+      "score": 1.023333,
+      "period": "peak",
+      "is_pareto": false
+    }
+  ],
+  "vpp_kg_constraints": [
+    {
+      "candidate_id": "baseline-peak-s001",
+      "station_id": "S001",
+      "forecast_load_kw": 120.0,
+      "grid_capacity_kw": 135.0,
+      "available_grid_power_kw": 15.0,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 15.0,
+      "power_ratio": 0.25,
+      "original_feasible": false,
+      "was_projected": true,
+      "rule_version": "68fed406fd6480b0",
+      "rule_card_count": 310,
+      "violations_after_projection": [],
+      "valid_after_projection": true
+    },
+    {
+      "candidate_id": "balanced-s002",
+      "station_id": "S002",
+      "forecast_load_kw": 80.0,
+      "grid_capacity_kw": 130.0,
+      "available_grid_power_kw": 50.0,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 50.0,
+      "power_ratio": 0.8333333333333334,
+      "original_feasible": false,
+      "was_projected": true,
+      "rule_version": "68fed406fd6480b0",
+      "rule_card_count": 310,
+      "violations_after_projection": [],
+      "valid_after_projection": true
+    },
+    {
+      "candidate_id": "ai-low-carbon-s003",
+      "station_id": "S003",
+      "forecast_load_kw": 100.0,
+      "grid_capacity_kw": 110.0,
+      "available_grid_power_kw": 10.0,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 10.0,
+      "power_ratio": 0.16666666666666666,
+      "original_feasible": false,
+      "was_projected": true,
+      "rule_version": "68fed406fd6480b0",
+      "rule_card_count": 310,
+      "violations_after_projection": [],
+      "valid_after_projection": true
+    }
+  ],
+  "selected_plan": {
+    "rank": 2,
+    "candidate_id": "balanced-s002",
+    "station_id": "S002",
+    "station_name": "陆家嘴充电站",
+    "start_hour": 22,
+    "cost_cny": 18.85,
+    "carbon_kg_proxy": 6.24,
+    "carbon_intensity_g_kwh": 240.0,
+    "green_ratio": 0.55,
+    "credit_grade": "B",
+    "score": 0.56,
+    "period": "flat",
+    "is_pareto": false,
+    "forecast_load_kw": 80.0,
+    "grid_capacity_kw": 130.0,
+    "available_grid_power_kw": 50.0,
+    "requested_power_kw": 60.0,
+    "projected_power_kw": 50.0,
+    "power_ratio": 0.8333333333333334,
+    "original_feasible": false,
+    "was_projected": true,
+    "rule_version": "68fed406fd6480b0",
+    "rule_card_count": 310,
+    "violations_after_projection": [],
+    "valid_after_projection": true,
+    "energy_kwh": 26.0,
+    "duration_hours": 0.52,
+    "decision": "executable_fused_plan"
+  },
+  "carbon_accounting": {
+    "ci_mean": 240.0,
+    "ci_low": 228.0,
+    "ci_high": 252.0,
+    "green_ratio": 0.55,
+    "saved_kg": 8.58,
+    "coal_saved_kg": 14.3884,
+    "energy_kwh": 26.0,
+    "projected_power_kw": 50.0,
+    "duration_hours": 0.52,
+    "carbon_emissions_kg": 6.24,
+    "credit_grade": "B",
+    "credit_factor": 0.7,
+    "credited_kg": 6.006,
+    "points": 60,
+    "method": "AI4S.account_from_telemetry"
+  },
+  "comparison": {
+    "baseline": {
+      "candidate_id": "baseline-peak-s001",
+      "station_id": "S001",
+      "start_hour": 18,
+      "cost_cny": 29.25,
+      "carbon_kg_proxy": 12.48,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 15.0,
+      "effective_power_kw": 60.0,
+      "power_ratio": 0.25,
+      "original_feasible": false,
+      "constraint_applied": false,
+      "executable": false
+    },
+    "ai4s_only": {
+      "candidate_id": "ai-low-carbon-s003",
+      "station_id": "S003",
+      "start_hour": 23,
+      "cost_cny": 8.45,
+      "carbon_kg_proxy": 4.68,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 10.0,
+      "effective_power_kw": 60.0,
+      "power_ratio": 0.16666666666666666,
+      "original_feasible": false,
+      "constraint_applied": false,
+      "executable": false
+    },
+    "vpp_kg_only": {
+      "candidate_id": "baseline-peak-s001",
+      "station_id": "S001",
+      "start_hour": 18,
+      "cost_cny": 29.25,
+      "carbon_kg_proxy": 12.48,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 15.0,
+      "effective_power_kw": 15.0,
+      "power_ratio": 0.25,
+      "original_feasible": false,
+      "constraint_applied": true,
+      "executable": true
+    },
+    "fused": {
+      "candidate_id": "balanced-s002",
+      "station_id": "S002",
+      "start_hour": 22,
+      "cost_cny": 18.85,
+      "carbon_kg_proxy": 6.24,
+      "requested_power_kw": 60.0,
+      "projected_power_kw": 50.0,
+      "effective_power_kw": 50.0,
+      "power_ratio": 0.8333333333333334,
+      "original_feasible": false,
+      "constraint_applied": true,
+      "executable": true
+    }
+  },
+  "research_metrics": {
+    "cost_reduction_vs_baseline_pct": 35.5556,
+    "carbon_reduction_vs_baseline_pct": 50.0,
+    "baseline_executable": false,
+    "ai4s_only_executable": false,
+    "vpp_kg_only_executable": true,
+    "fused_executable": true,
+    "fusion_changed_ai_top": true
+  },
+  "trust": {
+    "backend": "AI4S.local_merkle_block_ledger",
+    "block": {
+      "index": 10,
+      "prev_hash": "521e7e01a959d14af2bd1016662c9f5b9405978c928a224ba2e3fd50fa5eb3cc",
+      "merkle_root": "33a952a47c28fadce320c7edf5322ac637350c8824022bf0722ddd13fa550052",
+      "timestamp": "2026-08-25T20:00:00+08:00",
+      "payload_hashes": [
+        "289ec13129fcd3e27623edbfcf88295d72725df71375a3abb572c8283d60de6c",
+        "3cf4ba68c5287091c6aba6e06a304568f67da2420cbf2ab6c71f1571d77e2a82",
+        "6930b2da3f205d36f318805d35a4fe8d566fd8d0c1eb5e90c652adef29dbfedc",
+        "9db0f7f3e794281ed85d63b8a63fe9c87ddc9ce3cafe6b3f132e83a08b6dbae2",
+        "1a88cac7cc15298c926615e0d2282e778b187beec324294a194c24738e31a60d"
+      ],
+      "block_hash": "d8497e99dca7e35284b603e6a8c0e45c5d89a11001c1ac11bcd80e414b93a43f"
+    },
+    "payload_hashes": {
+      "scenario": "289ec13129fcd3e27623edbfcf88295d72725df71375a3abb572c8283d60de6c",
+      "rankings": "3cf4ba68c5287091c6aba6e06a304568f67da2420cbf2ab6c71f1571d77e2a82",
+      "constraints": "6930b2da3f205d36f318805d35a4fe8d566fd8d0c1eb5e90c652adef29dbfedc",
+      "selected_plan": "9db0f7f3e794281ed85d63b8a63fe9c87ddc9ce3cafe6b3f132e83a08b6dbae2",
+      "carbon_accounting": "1a88cac7cc15298c926615e0d2282e778b187beec324294a194c24738e31a60d"
+    },
+    "verification": {
+      "valid": true,
+      "broken_index": null,
+      "reason": "ok"
+    }
+  },
+  "presentation": {
+    "dashboard": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\artifacts\\integration\\evening_peak\\fusion_dashboard.html",
+    "comparison_csv": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\artifacts\\integration\\evening_peak\\comparison.csv"
+  }
+}

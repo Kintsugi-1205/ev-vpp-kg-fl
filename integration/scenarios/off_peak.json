@@ -1,0 +1,40 @@
+{
+  "scenario_id": "off-peak-demo-002",
+  "data_source": "integration/scenarios/off_peak.json",
+  "data_kind": "synthetic_research_scenario",
+  "run_timestamp": "2026-08-25T23:00:00+08:00",
+  "user_id": "demo-user-002",
+  "energy_kwh": 32.0,
+  "initial_soc_percent": 25.0,
+  "temperature_c": 27.0,
+  "scenario_type": "Residential",
+  "scenario_baseline_g_kwh": 570.0,
+  "coal_baseline_g_kwh": 793.4,
+  "minimum_power_ratio": 0.5,
+  "baseline_candidate_id": "baseline-s101",
+  "optimizer_weights": {"cost": 0.4, "carbon": 0.5, "time": 0.1},
+  "preferred_hours": [23, 0],
+  "candidates": [
+    {
+      "candidate_id": "baseline-s101", "station_id": "S101", "station_name": "居民区一号充电站",
+      "latitude": 31.20, "longitude": 121.48, "charger_type": "fast", "rated_power_kw": 60.0,
+      "region": "shanghai_public", "start_hour": 19, "requested_power_kw": 45.0,
+      "forecast_load_kw": 92.0, "grid_capacity_kw": 110.0,
+      "carbon_intensity_g_kwh": 430.0, "green_ratio": 0.2
+    },
+    {
+      "candidate_id": "green-s102", "station_id": "S102", "station_name": "居民区二号充电站",
+      "latitude": 31.21, "longitude": 121.49, "charger_type": "fast", "rated_power_kw": 60.0,
+      "region": "shanghai_public", "start_hour": 23, "requested_power_kw": 45.0,
+      "forecast_load_kw": 48.0, "grid_capacity_kw": 110.0,
+      "carbon_intensity_g_kwh": 205.0, "green_ratio": 0.68
+    },
+    {
+      "candidate_id": "cheap-s103", "station_id": "S103", "station_name": "园区储能充电站",
+      "latitude": 31.22, "longitude": 121.50, "charger_type": "ultra_fast", "rated_power_kw": 120.0,
+      "region": "shanghai_public", "start_hour": 0, "requested_power_kw": 60.0,
+      "forecast_load_kw": 68.0, "grid_capacity_kw": 120.0,
+      "carbon_intensity_g_kwh": 250.0, "green_ratio": 0.55
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": "ev-vpp-batch-experiment-1.0",
+  "scenario_count": 2,
+  "failure_count": 0,
+  "successful_scenarios": [
+    {
+      "scenario_id": "evening-peak-demo-001",
+      "data_kind": "synthetic_research_scenario",
+      "execution_status": "complete",
+      "selected_candidate_id": "balanced-s002",
+      "cost_cny": 18.85,
+      "carbon_kg": 6.24,
+      "projected_power_kw": 50.0,
+      "credited_kg": 6.006,
+      "points": 60,
+      "cost_reduction_vs_baseline_pct": 35.5556,
+      "carbon_reduction_vs_baseline_pct": 50.0,
+      "baseline_executable": false,
+      "ai4s_only_executable": false,
+      "vpp_kg_only_executable": true,
+      "fused_executable": true,
+      "fusion_changed_ai_top": true
+    },
+    {
+      "scenario_id": "off-peak-demo-002",
+      "data_kind": "synthetic_research_scenario",
+      "execution_status": "complete",
+      "selected_candidate_id": "green-s102",
+      "cost_cny": 10.4,
+      "carbon_kg": 6.56,
+      "projected_power_kw": 45.0,
+      "credited_kg": 11.68,
+      "points": 93,
+      "cost_reduction_vs_baseline_pct": 71.1111,
+      "carbon_reduction_vs_baseline_pct": 52.3256,
+      "baseline_executable": false,
+      "ai4s_only_executable": true,
+      "vpp_kg_only_executable": true,
+      "fused_executable": true,
+      "fusion_changed_ai_top": false
+    }
+  ],
+  "failures": [],
+  "aggregate": {
+    "mean_cost_reduction_vs_baseline_pct": 53.3333,
+    "mean_carbon_reduction_vs_baseline_pct": 51.1628
+  },
+  "outputs": {
+    "json": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\artifacts\\integration\\batch\\batch_summary.json",
+    "csv": "D:\\Develop\\EV-VPP\\ev-vpp-kg-fl\\artifacts\\integration\\batch\\batch_comparison.csv"
+  }
+}
